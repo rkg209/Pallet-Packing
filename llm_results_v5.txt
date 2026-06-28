@@ -1,0 +1,45 @@
+LLM BASELINE RESULTS
+============================================================
+Model           : claude-haiku-4-5
+Test cases file : v5_test_cases.txt
+Config          : cfg/config.yaml
+Pallet          : 10×10×10   net_margin=0
+Total cases     : 25
+============================================================
+
+SUMMARY STATISTICS
+  mean=0.7021  std=0.1732  min=0.2150  max=1.0000
+
+ID          n       llm  description
+------------------------------------------------------------
+VA-01      30    1.0000  30 × (5×5×5)
+VA-02      30    1.0000  30 × (2×5×5)
+VA-03      30    0.8000  30 × (5×2×4)
+VA-04      30    0.7200  30 × (3×4×5)
+VA-05      30    0.7290  30 × (3×3×3)
+VB-06      28    1.0000  14 × (5×5×5) then 14 × (2×2×2)
+VB-07      28    0.3620  14 × (2×2×2) then 14 × (5×5×5)
+VB-08      30    0.8500  15 × (5×5×2) then 15 × (5×5×4)
+VB-09      30    0.8000  15 × (5×5×4) then 15 × (5×5×2)
+VC-10      27    0.6300  random seed=276 n=27
+VC-11      26    0.7030  random seed=339 n=26
+VC-12      27    0.2150  random seed=150 n=27
+VC-13      26    0.5520  random seed=334 n=26
+VC-14      28    0.7030  random seed=447 n=28
+VC-15      25    0.5760  random seed=43  n=25
+VC-16      29    0.6150  random seed=161 n=29
+VD-17      28    0.7120  random seed=301 n=28
+VD-18      26    0.6480  random seed=22  n=26
+VD-19      30    0.6350  random seed=376 n=30
+VE-20      27    0.7860  random seed=234 n=27
+VE-21      27    0.6730  random seed=311 n=27
+VE-22      30    0.6400  random seed=461 n=30
+VE-23      28    0.6520  random seed=65  n=28
+VF-24      25    0.8230  random seed=450 n=25
+VF-25      28    0.7280  random seed=28  n=28
+
+============================================================
+COLUMN DEFINITIONS
+  ID   : test case identifier
+  n    : number of items in the input sequence
+  llm  : LLM-chosen EMS placement (volume ratio)

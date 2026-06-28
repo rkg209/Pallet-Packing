@@ -1,0 +1,22 @@
+HEURISTIC COMPARISON RESULTS
+========================================================================
+Test cases : v5_test_cases.txt
+Pallet     : 10×10×10
+Action space: EMS candidates (same as RL, capped at 80)
+Physics    : same stability rule (>=50% base support)
+========================================================================
+
+SUMMARY (sorted by mean, ascending)
+Heuristic                      Mean      Std      Min      Max
+------------------------------------------------------------
+H5  max_support              0.6267   0.2206   0.2150   1.0000
+H9  random(5x avg)           0.6323   0.1609   0.4040   1.0000
+H2  highest_z                0.6465   0.2043   0.2610   1.0000
+H7  last_ems                 0.6465   0.2043   0.2610   1.0000
+H4  min_hm_std               0.6466   0.2301   0.2150   1.0000
+H8  min_wasted_floor         0.6663   0.2024   0.2150   1.0000
+H6  corner_bias              0.6940   0.1751   0.2820   1.0000
+H1  lowest_z                 0.6991   0.1820   0.2150   1.0000
+H3  max_contact              0.7182   0.1403   0.3620   1.0000
+
+  RL agent mean: 0.6195

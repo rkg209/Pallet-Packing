@@ -1,0 +1,67 @@
+# Pallet Packing Configuration
+seed: 5
+cuda_deterministic: True
+log_interval: 10
+
+env:
+  id: PalletPack-v1
+  scheme: EMS
+  rot: True
+  box_type: random
+  k_max: 5
+  enforce_heavy_bottom: False
+  pallet_size: [10, 10]
+  max_H: 10
+  pallet_tare: 120.0
+  max_gross_weight: 6804.0
+  net_margin_type: absolute
+  net_margin: 1
+  foot_min_frac: 0.10
+  foot_max_frac: 0.35
+  h_min_frac: 0.10
+  h_max_frac: 0.30
+  step: 1
+  density_min: 0.05
+  density_max: 3.0
+  proportional_fraction: 0.65
+  weight_min: 0.5
+  weight_max: 500.0
+  k_placement: 80
+
+train:
+  algo: PPO
+  clip_param: 0.3
+  num_processes: 4
+  num_steps: 5
+  epoch: 150               # 100 epochs overnight
+  last_epoch: 100
+  batch_size: 128
+  step_per_epoch: 1000
+  repeat_per_collect: 4    # ← up from 1 — most important fix
+  gae_lambda: 0.96
+  reward_type:
+  gamma: 1
+
+opt:
+  optimizer: Adam
+  lr: 2e-4                 # ← up from 7e-5
+  lr_decay: True
+  eps: 1e-5
+  alpha: 0.99
+
+loss:
+  entropy: 0.01            # ← up from 0.001
+  value: 0.5
+
+model:
+  padding_mask: False
+  embed_dim: 128
+  heads: 1
+  num_layers: 3
+  forward_expansion: 2
+  dropout: 0
+
+reward:
+  lambda_flat: 0.00
+  lambda_weight_order: 0.00   # hard constraint active — keep at 0
+  lambda_cog: 0.00

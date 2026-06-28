@@ -1,0 +1,70 @@
+seed: 42
+cuda_deterministic: True
+log_interval: 1
+
+env:
+  id: PalletPack-v1
+  scheme: EMS
+  rot: True
+  box_type: fixed
+  shuffle: True
+  fixed_items:
+    - [5, 5, 5, 10.0]    # (l, w, h, weight) — weight required for pallet env
+    - [10, 5, 5, 10.0]
+    - [5, 5, 5, 10.0]
+    - [5, 5, 5, 10.0]
+    - [5, 10, 5, 10.0]
+    - [5, 5, 5, 10.0]
+  pallet_size: [10, 10]
+  max_H: 10
+  pallet_tare: 0.0            # no tare — pure payload
+  max_gross_weight: 99999.0   # effectively unlimited weight
+  net_margin: 0               # no rim exclusion — full 10×10 floor
+  net_margin_type: absolute
+  enforce_heavy_bottom: False
+  k_max: 1                    # single item — no lookahead complexity
+  k_placement: 80
+  # dummy values — not used when box_type=fixed
+  density_min: 0.05
+  density_max: 3.0
+  proportional_fraction: 1.0
+  weight_min: 1.0
+  weight_max: 20.0
+
+train:
+  algo: PPO
+  clip_param: 0.3
+  num_processes: 1
+  num_steps: 5
+  epoch: 25
+  last_epoch: 50
+  batch_size: 64
+  step_per_epoch: 2000
+  repeat_per_collect: 1
+  gae_lambda: 0.96
+  reward_type:
+  gamma: 1
+
+opt:
+  optimizer: Adam
+  lr: 7e-5
+  lr_decay: False
+  eps: 1e-5
+  alpha: 0.99
+
+loss:
+  entropy: 0.001
+  value: 0.5
+
+model:
+  padding_mask: False
+  embed_dim: 128
+  heads: 1
+  num_layers: 3
+  forward_expansion: 2
+  dropout: 0
+
+reward:
+  lambda_flat: 0.0
+  lambda_weight_order: 0.0
+  lambda_cog: 0.0

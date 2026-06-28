@@ -1,0 +1,52 @@
+BATCH BASELINE RESULTS
+========================================================================
+Test cases file : v3_test_cases.txt
+Config          : cfg/config.yaml
+Pallet          : 10×10×10   net_margin=0
+Total cases     : 29
+========================================================================
+
+SUMMARY STATISTICS
+  Greedy            mean=0.6716  std=0.1582  min=0.1250  max=0.8750
+  py3dbp online     mean=0.6716  std=0.1582  min=0.1250  max=0.8750
+  py3dbp offline    mean=0.6603  std=0.1549  min=0.4250  max=0.8750
+
+ID          n    greedy    py3_on    py3_off  description
+--------------------------------------------------------------------------------
+TC-01       4    0.6250    0.6250     0.6250  3 cubes + standard(5x10x5)
+TC-02       4    0.6250    0.6250     0.6250  3 cubes + standard(5x10x5)
+TC-03       4    0.6250    0.6250     0.6250  3 cubes + standard(5x10x5)
+TC-04       6    0.8750    0.8750     0.8750  5 cubes + standard(5x10x5)
+TC-05       6    0.8750    0.8750     0.8750  5 cubes + standard(5x10x5)
+TC-06       6    0.8750    0.8750     0.8750  5 cubes + standard(5x10x5)
+TC-07       5    0.7500    0.7500     0.7500  4 cubes + tall(5x5x10)
+TC-08       5    0.7500    0.7500     0.7500  4 cubes + tall(5x5x10)
+TC-09       5    0.5000    0.5000     0.7500  4 cubes + tall(5x5x10)
+TC-10       6    0.8750    0.8750     0.8750  5 cubes + tall(5x5x10)
+TC-11       6    0.6250    0.6250     0.8750  5 cubes + tall(5x5x10)
+TC-12       3    0.5500    0.5500     0.4250  2 cubes + bigwide(6x10x5)
+TC-13       3    0.1250    0.1250     0.4250  2 cubes + bigwide(6x10x5)
+TC-14       3    0.5500    0.5500     0.4250  2 cubes + bigwide(6x10x5)
+TC-15       5    0.5500    0.5500     0.5500  4 cubes + bigwide(6x10x5)
+TC-16       5    0.8000    0.8000     0.5500  4 cubes + bigwide(6x10x5)
+TC-17       4    0.5500    0.5500     0.4250  3 cubes + long(7x5x5)
+TC-18       4    0.5500    0.5500     0.4250  3 cubes + long(7x5x5)
+TC-19       4    0.5500    0.5500     0.4250  3 cubes + long(7x5x5)
+TC-20       6    0.8000    0.8000     0.6750  5 cubes + long(7x5x5)
+TC-21       6    0.8000    0.8000     0.6750  5 cubes + long(7x5x5)
+TC-22       5    0.7000    0.7000     0.7000  4 cubes + bar(8x5x5)
+TC-23       5    0.7000    0.7000     0.7000  4 cubes + bar(8x5x5)
+TC-24       4    0.5750    0.5750     0.5750  3 cubes + thin(4x10x5)
+TC-25       4    0.5750    0.5750     0.5750  3 cubes + thin(4x10x5)
+TC-26       6    0.8250    0.8250     0.8250  5 cubes + thin(4x10x5)
+TC-27       6    0.8250    0.8250     0.8250  5 cubes + thin(4x10x5)
+TC-28       5    0.7250    0.7250     0.7250  4 cubes + wide9(5x9x5)
+TC-29       5    0.7250    0.7250     0.7250  4 cubes + wide9(5x9x5)
+
+========================================================================
+COLUMN DEFINITIONS
+  ID       : test case identifier
+  n        : number of items in the input sequence
+  greedy   : greedy online heightmap scan (volume ratio)
+  py3_on   : py3dbp online extreme-point packer
+  py3_off  : py3dbp offline oracle (sees all items upfront)

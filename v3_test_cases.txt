@@ -1,0 +1,299 @@
+# ====================================================================
+# V3 Test Cases — Cuboid Position Sensitivity
+# Pallet: 10x10x10  (volume = 1000)
+# Cubes: all 5x5x5x10  |  Cuboid: varies per group
+# Format: l w h weight  (one item per line)
+#
+# Baseline scores shown for each case:
+#   theo     = total item vol / pallet vol (ideal if all fit)
+#   greedy   = greedy online heightmap scan
+#   py3d_on  = py3dbp online extreme-point packer
+#   py3d_off = py3dbp offline oracle (sees all items upfront)
+#
+# Key patterns to look for in RL agent results:
+#   TC-09, TC-11: tall cuboid arriving last — offline=0.75/0.875,
+#                 online=0.50/0.625 — needs forward planning
+#   TC-13:        bigwide cuboid in middle — greedy=0.125 (cube
+#                 placed first blocks the cuboid entirely)
+#   TC-12,TC-16:  online beats offline — ordering matters more
+#                 than global knowledge for these geometries
+# ====================================================================
+
+
+# ──────────────────────────────────────────────────────────────────
+# GROUP 1: Standard cuboid (5x10x5) — trained item
+# Tests generalisation of the training distribution across cuboid positions.
+# All methods should achieve theoretical max; RL agent should match.
+# ──────────────────────────────────────────────────────────────────
+
+# TC-01: 3 cubes + standard(5x10x5)  |  cuboid=first  |  theo=0.625
+#      greedy=0.6250  py3d_on=0.6250  py3d_off=0.6250  [all methods equal]
+5 10 5 10.0
+5 5 5 10.0
+5 5 5 10.0
+5 5 5 10.0
+
+# TC-02: 3 cubes + standard(5x10x5)  |  cuboid=middle  |  theo=0.625
+#      greedy=0.6250  py3d_on=0.6250  py3d_off=0.6250  [all methods equal]
+5 5 5 10.0
+5 10 5 10.0
+5 5 5 10.0
+5 5 5 10.0
+
+# TC-03: 3 cubes + standard(5x10x5)  |  cuboid=last  |  theo=0.625
+#      greedy=0.6250  py3d_on=0.6250  py3d_off=0.6250  [all methods equal]
+5 5 5 10.0
+5 5 5 10.0
+5 5 5 10.0
+5 10 5 10.0
+
+# TC-04: 5 cubes + standard(5x10x5)  |  cuboid=first  |  theo=0.875
+#      greedy=0.8750  py3d_on=0.8750  py3d_off=0.8750  [all methods equal]
+5 10 5 10.0
+5 5 5 10.0
+5 5 5 10.0
+5 5 5 10.0
+5 5 5 10.0
+5 5 5 10.0
+
+# TC-05: 5 cubes + standard(5x10x5)  |  cuboid=middle  |  theo=0.875
+#      greedy=0.8750  py3d_on=0.8750  py3d_off=0.8750  [all methods equal]
+5 5 5 10.0
+5 5 5 10.0
+5 10 5 10.0
+5 5 5 10.0
+5 5 5 10.0
+5 5 5 10.0
+
+# TC-06: 5 cubes + standard(5x10x5)  |  cuboid=last  |  theo=0.875
+#      greedy=0.8750  py3d_on=0.8750  py3d_off=0.8750  [all methods equal]
+5 5 5 10.0
+5 5 5 10.0
+5 5 5 10.0
+5 5 5 10.0
+5 5 5 10.0
+5 10 5 10.0
+
+
+# ──────────────────────────────────────────────────────────────────
+# GROUP 2: Tall cuboid (5x5x10) — same footprint as cube, 2x height
+# The cuboid occupies one full layer column. When it arrives late (TC-09,
+# TC-11), online packers waste the top half of a column. Offline can plan
+# around it. A good RL agent should approach offline performance here.
+# ──────────────────────────────────────────────────────────────────
+
+# TC-07: 4 cubes + tall(5x5x10)  |  cuboid=first  |  theo=0.750
+#      greedy=0.7500  py3d_on=0.7500  py3d_off=0.7500  [all methods equal]
+5 5 10 10.0
+5 5 5 10.0
+5 5 5 10.0
+5 5 5 10.0
+5 5 5 10.0
+
+# TC-08: 4 cubes + tall(5x5x10)  |  cuboid=middle  |  theo=0.750
+#      greedy=0.7500  py3d_on=0.7500  py3d_off=0.7500  [all methods equal]
+5 5 5 10.0
+5 5 5 10.0
+5 5 10 10.0
+5 5 5 10.0
+5 5 5 10.0
+
+# TC-09: 4 cubes + tall(5x5x10)  |  cuboid=last  |  theo=0.750
+#      greedy=0.5000  py3d_on=0.5000  py3d_off=0.7500  [offline > online (forward planning helps)]
+5 5 5 10.0
+5 5 5 10.0
+5 5 5 10.0
+5 5 5 10.0
+5 5 10 10.0
+
+# TC-10: 5 cubes + tall(5x5x10)  |  cuboid=first  |  theo=0.875
+#      greedy=0.8750  py3d_on=0.8750  py3d_off=0.8750  [all methods equal]
+5 5 10 10.0
+5 5 5 10.0
+5 5 5 10.0
+5 5 5 10.0
+5 5 5 10.0
+5 5 5 10.0
+
+# TC-11: 5 cubes + tall(5x5x10)  |  cuboid=last  |  theo=0.875
+#      greedy=0.6250  py3d_on=0.6250  py3d_off=0.8750  [offline > online (forward planning helps)]
+5 5 5 10.0
+5 5 5 10.0
+5 5 5 10.0
+5 5 5 10.0
+5 5 5 10.0
+5 5 10 10.0
+
+
+# ──────────────────────────────────────────────────────────────────
+# GROUP 3: Big-wide cuboid (6x10x5) — footprint 60/100 cells
+# Leaves only a 4x10=40 cell strip. TC-13 is the hardest: greedy places
+# a cube at (0,0) which blocks the cuboid from fitting on layer 1. The
+# agent must learn to hold the corner for the upcoming large cuboid.
+# ──────────────────────────────────────────────────────────────────
+
+# TC-12: 2 cubes + bigwide(6x10x5)  |  cuboid=first  |  theo=0.550
+#      greedy=0.5500  py3d_on=0.5500  py3d_off=0.4250  [online > offline]
+6 10 5 10.0
+5 5 5 10.0
+5 5 5 10.0
+
+# TC-13: 2 cubes + bigwide(6x10x5)  |  cuboid=middle  |  theo=0.550
+#      greedy=0.1250  py3d_on=0.1250  py3d_off=0.4250  [offline > online (forward planning helps)]
+5 5 5 10.0
+6 10 5 10.0
+5 5 5 10.0
+
+# TC-14: 2 cubes + bigwide(6x10x5)  |  cuboid=last  |  theo=0.550
+#      greedy=0.5500  py3d_on=0.5500  py3d_off=0.4250  [online > offline]
+5 5 5 10.0
+5 5 5 10.0
+6 10 5 10.0
+
+# TC-15: 4 cubes + bigwide(6x10x5)  |  cuboid=middle  |  theo=0.800
+#      greedy=0.5500  py3d_on=0.5500  py3d_off=0.5500  [all methods equal]
+5 5 5 10.0
+5 5 5 10.0
+6 10 5 10.0
+5 5 5 10.0
+5 5 5 10.0
+
+# TC-16: 4 cubes + bigwide(6x10x5)  |  cuboid=last  |  theo=0.800
+#      greedy=0.8000  py3d_on=0.8000  py3d_off=0.5500  [online > offline]
+5 5 5 10.0
+5 5 5 10.0
+5 5 5 10.0
+5 5 5 10.0
+6 10 5 10.0
+
+
+# ──────────────────────────────────────────────────────────────────
+# GROUP 4: Long cuboid (7x5x5) — 7-unit length leaves 3-unit remainder
+# A 3-unit strip cannot fit a 5x5 cube. Online methods beat offline here
+# because the greedy scan naturally fills available space; py3dbp offline
+# tries to globally optimise a gap that cannot be filled anyway.
+# ──────────────────────────────────────────────────────────────────
+
+# TC-17: 3 cubes + long(7x5x5)  |  cuboid=first  |  theo=0.550
+#      greedy=0.5500  py3d_on=0.5500  py3d_off=0.4250  [online > offline]
+7 5 5 10.0
+5 5 5 10.0
+5 5 5 10.0
+5 5 5 10.0
+
+# TC-18: 3 cubes + long(7x5x5)  |  cuboid=middle  |  theo=0.550
+#      greedy=0.5500  py3d_on=0.5500  py3d_off=0.4250  [online > offline]
+5 5 5 10.0
+7 5 5 10.0
+5 5 5 10.0
+5 5 5 10.0
+
+# TC-19: 3 cubes + long(7x5x5)  |  cuboid=last  |  theo=0.550
+#      greedy=0.5500  py3d_on=0.5500  py3d_off=0.4250  [online > offline]
+5 5 5 10.0
+5 5 5 10.0
+5 5 5 10.0
+7 5 5 10.0
+
+# TC-20: 5 cubes + long(7x5x5)  |  cuboid=first  |  theo=0.800
+#      greedy=0.8000  py3d_on=0.8000  py3d_off=0.6750  [online > offline]
+7 5 5 10.0
+5 5 5 10.0
+5 5 5 10.0
+5 5 5 10.0
+5 5 5 10.0
+5 5 5 10.0
+
+# TC-21: 5 cubes + long(7x5x5)  |  cuboid=last  |  theo=0.800
+#      greedy=0.8000  py3d_on=0.8000  py3d_off=0.6750  [online > offline]
+5 5 5 10.0
+5 5 5 10.0
+5 5 5 10.0
+5 5 5 10.0
+5 5 5 10.0
+7 5 5 10.0
+
+
+# ──────────────────────────────────────────────────────────────────
+# GROUP 5: Bar cuboid (8x5x5) — 8-unit length, clean geometry
+# The 2-unit remainder strip is unfillable by cubes. All methods reach
+# the same result regardless of position. Sanity-check cases.
+# ──────────────────────────────────────────────────────────────────
+
+# TC-22: 4 cubes + bar(8x5x5)  |  cuboid=first  |  theo=0.700
+#      greedy=0.7000  py3d_on=0.7000  py3d_off=0.7000  [all methods equal]
+8 5 5 10.0
+5 5 5 10.0
+5 5 5 10.0
+5 5 5 10.0
+5 5 5 10.0
+
+# TC-23: 4 cubes + bar(8x5x5)  |  cuboid=last  |  theo=0.700
+#      greedy=0.7000  py3d_on=0.7000  py3d_off=0.7000  [all methods equal]
+5 5 5 10.0
+5 5 5 10.0
+5 5 5 10.0
+5 5 5 10.0
+8 5 5 10.0
+
+
+# ──────────────────────────────────────────────────────────────────
+# GROUP 6: Thin long cuboid (4x10x5) — footprint 40/100 cells
+# Leaves a 6x10=60 cell space. Two cubes fit side-by-side in 5+5=10.
+# Online methods equal or beat offline. Position has little effect.
+# ──────────────────────────────────────────────────────────────────
+
+# TC-24: 3 cubes + thin(4x10x5)  |  cuboid=first  |  theo=0.575
+#      greedy=0.5750  py3d_on=0.5750  py3d_off=0.5750  [all methods equal]
+4 10 5 10.0
+5 5 5 10.0
+5 5 5 10.0
+5 5 5 10.0
+
+# TC-25: 3 cubes + thin(4x10x5)  |  cuboid=middle  |  theo=0.575
+#      greedy=0.5750  py3d_on=0.5750  py3d_off=0.5750  [all methods equal]
+5 5 5 10.0
+4 10 5 10.0
+5 5 5 10.0
+5 5 5 10.0
+
+# TC-26: 5 cubes + thin(4x10x5)  |  cuboid=first  |  theo=0.825
+#      greedy=0.8250  py3d_on=0.8250  py3d_off=0.8250  [all methods equal]
+4 10 5 10.0
+5 5 5 10.0
+5 5 5 10.0
+5 5 5 10.0
+5 5 5 10.0
+5 5 5 10.0
+
+# TC-27: 5 cubes + thin(4x10x5)  |  cuboid=last  |  theo=0.825
+#      greedy=0.8250  py3d_on=0.8250  py3d_off=0.8250  [all methods equal]
+5 5 5 10.0
+5 5 5 10.0
+5 5 5 10.0
+5 5 5 10.0
+5 5 5 10.0
+4 10 5 10.0
+
+
+# ──────────────────────────────────────────────────────────────────
+# GROUP 7: Wide9 cuboid (5x9x5) — 9-unit width leaves 1-unit gap
+# A 1-unit gap is too narrow for any cube. Cubes must go elsewhere.
+# Clean geometry — position irrelevant, all methods equal.
+# ──────────────────────────────────────────────────────────────────
+
+# TC-28: 4 cubes + wide9(5x9x5)  |  cuboid=first  |  theo=0.725
+#      greedy=0.7250  py3d_on=0.7250  py3d_off=0.7250  [all methods equal]
+5 9 5 10.0
+5 5 5 10.0
+5 5 5 10.0
+5 5 5 10.0
+5 5 5 10.0
+
+# TC-29: 4 cubes + wide9(5x9x5)  |  cuboid=last  |  theo=0.725
+#      greedy=0.7250  py3d_on=0.7250  py3d_off=0.7250  [all methods equal]
+5 5 5 10.0
+5 5 5 10.0
+5 5 5 10.0
+5 5 5 10.0
+5 9 5 10.0

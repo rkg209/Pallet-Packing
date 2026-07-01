@@ -1,8 +1,9 @@
-/logs/
-/.idea/
+gopt_env/            
+__pycache__/
 *.pyc
-*.csv
-logs
-log
-.vscode
-.env
+.DS_Store            
+/logs/               
+/output/             
+.env                 
+.idea/  
+.vscode/ *.csv

@@ -1,3 +1,0 @@
-python3 ts_train.py --config cfg/config.yaml --no-cuda
-
-python3 test.py

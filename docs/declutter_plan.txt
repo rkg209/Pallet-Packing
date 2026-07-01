@@ -1,0 +1,267 @@
+================================================================
+DECLUTTER PLAN  —  Pallet-CC
+================================================================
+Goal: a clean, minimal, manageable codebase. Nothing is changed by
+this document — it is a checklist. Each item is tagged:
+
+  [KEEP]     core, do not touch
+  [DELETE]   redundant / regenerable / dead — safe to remove
+  [MOVE]     keep, but relocate into a subfolder
+  [REFACTOR] keep, but rename / fix for consistency
+  [GITIGNORE] stop tracking; keep locally
+
+Work top-to-bottom. Do the GITIGNORE + DELETE steps first (cheap,
+high impact), MOVE/REFACTOR last (they touch imports — see CAVEAT).
+
+Current footprint:  gopt_env 1.6G · logs 419M · Extra 1.7M ·
+tianshou 1.4M · output 716K · report 204K · envs 208K
+
+
+================================================================
+SECTION A — TARGET DIRECTORY LAYOUT (the end goal)
+================================================================
+Pallet-CC/
+├── CLAUDE.md                 project guide  [KEEP]
+├── README.md                 NEW — short human readme (how to run)
+├── requirements.txt          [REFACTOR — see STEP 12]
+├── .gitignore                [REFACTOR — see STEP 1]
+├── .env                      API key, gitignored  [KEEP]
+├── issues.txt                bug list           → MOVE to docs/
+│
+├── src/  (or keep flat at root — see CAVEAT)    core RL code [KEEP]
+│   ├── arguments.py
+│   ├── tools.py
+│   ├── model.py
+│   ├── render.py
+│   ├── mycollector.py
+│   ├── masked_ppo.py
+│   ├── masked_a2c.py
+│   ├── ts_train.py
+│   └── ts_test.py
+│
+├── envs/Packing/             environment package          [KEEP]
+├── tianshou/                 vendored dep, v0.5.0         [KEEP]
+├── cfg/
+│   ├── config.yaml           V3 fixed-item                [KEEP] 
+│   └── config_v5.yaml        V5 random-item               [KEEP]
+│
+├── eval/                     NEW — all non-training scripts
+│   ├── test_single.py        (was test.py)
+│   ├── test_batch.py         (was test_multi.py)
+│   ├── baseline.py
+│   ├── baseline_batch.py     (was batch_baseline.py)
+│   ├── compare_heuristics.py
+│   └── llm_baseline.py
+│
+├── data/                     NEW — evaluation inputs
+│   ├── input.txt
+│   ├── v3_test_cases.txt
+│   └── v5_test_cases.txt
+│
+├── results/                  NEW — recorded run outputs (or gitignore)
+│   ├── baseline_results_v4.txt / _v5.txt
+│   ├── batch_results_v4.txt / _v5.txt
+│   ├── heuristic_comparison.txt
+│   └── llm_results_v5.txt
+│
+├── report/                   thesis figures/logs          [KEEP as-is]
+├── docs/                     NEW
+│   ├── GOPT_original_README.md  (was Extra/README.md)
+│   └── issues.txt               (moved)
+│
+├── logs/                     training runs   [GITIGNORE, keep local]
+└── output/                   render artifacts [GITIGNORE + untrack]
+
+(gopt_env/ stays on disk but is gitignored and never committed.)
+
+
+================================================================
+SECTION B — STEP-BY-STEP
+================================================================
+
+----------------------------------------------------------------
+STEP 1  [REFACTOR] Fix .gitignore (do this FIRST)
+----------------------------------------------------------------
+Current .gitignore misses the two biggest offenders. Replace with a
+clean version covering:
+    gopt_env/            # 1.6G venv — must never be committed
+    __pycache__/
+    *.pyc
+    .DS_Store            # currently committed in several dirs
+    /logs/               # 419M training runs
+    /output/             # regenerable render dumps
+    .env                 # already present — keep
+    .idea/  .vscode/  *.csv
+Then: `git rm -r --cached output/  &&  git rm --cached **/.DS_Store`
+to stop tracking what is already in the index (files stay on disk).
+
+
+----------------------------------------------------------------
+STEP 2  [DELETE] Remove .DS_Store everywhere
+----------------------------------------------------------------
+There are .DS_Store files at root, cfg/, Extra/, report/, envs/,
+envs/Packing/. macOS noise. Delete all and let .gitignore keep them
+out:  `find . -name .DS_Store -not -path './gopt_env/*' -delete`
+
+
+----------------------------------------------------------------
+STEP 3  [DELETE] Delete the Extra/ scratch tree (≈1.7M)
+----------------------------------------------------------------
+Pure experimentation/debug leftovers. Before deleting, rescue ONE file:
+  - Extra/README.md  → MOVE to docs/GOPT_original_README.md
+    (CLAUDE.md references it as the original GOPT README).
+
+Then delete the rest of Extra/:
+  - Extra/a.py, Extra/b.py            interactive scratch (sys.path hacks)
+  - Extra/analysis.py, Extra/test.py  old eval scratch, superseded by
+                                       ts_test.py / test.py
+  - Extra/debug_ems.py                one-off EMS debug
+  - Extra/config.yaml, default.yaml   stale configs (cfg/ is canonical)
+  - Extra/command.txt                 two shell lines, already in CLAUDE.md
+  - Extra/results.txt (37K)           old run dump
+  - Extra/envs/                       the ORIGINAL GOPT bin env
+                                       (binCreator/container/cutCreator/
+                                       mdCreator/env/utils) — fully
+                                       superseded by envs/Packing. Dead.
+  - Extra/render_output/  (28 files)
+    Extra/pallet_render_output/  (10)
+    Extra/pallet_render_output1/ (16)  old PNG dumps — regenerable.
+
+CAVEAT: confirm nothing in the live code imports from Extra/ first:
+  `grep -rn "Extra" --include=*.py . | grep -v gopt_env`
+(Expected: only CLAUDE.md mentions Extra/README.md.)
+
+
+----------------------------------------------------------------
+STEP 4  [DELETE] cfg/dummy_config.yaml
+----------------------------------------------------------------
+Scratch config, not referenced by any default or script. config.yaml
+(V3) and config_v5.yaml (V5) are the only two that matter.
+
+
+----------------------------------------------------------------
+STEP 5  [GITIGNORE+UNTRACK] output/  (716K, 20 files)
+----------------------------------------------------------------
+step_*.png + packing_sequence.gif + episode_log.txt are produced by
+test.py on every run. Untrack (STEP 1 handles the git rm). Optionally
+delete the on-disk copies; they regenerate. The script should recreate
+output/ if missing — verify test.py does `os.makedirs(OUTPUT_DIR,
+exist_ok=True)` (add it if not).
+
+
+----------------------------------------------------------------
+STEP 6  [MOVE] Consolidate evaluation inputs → data/
+----------------------------------------------------------------
+Move input.txt, v3_test_cases.txt, v5_test_cases.txt into data/.
+Update the path constants in the scripts that read them
+(test.py INPUT_FILE, test_multi.py / batch_baseline.py /
+compare_heuristics.py TEST_CASES_FILE).
+
+
+----------------------------------------------------------------
+STEP 7  [MOVE] Consolidate recorded results → results/
+----------------------------------------------------------------
+Move the 6 result txts (baseline_results_v4/v5, batch_results_v4/v5,
+heuristic_comparison, llm_results_v5) into results/. These are
+generated outputs kept for the thesis. Decide: either
+  (a) keep them tracked under results/ as a record of experiments, or
+  (b) gitignore results/ and treat them as disposable.
+Recommend (a) — they are small and are your thesis evidence.
+Also update each script's RESULTS_FILE constant to write into results/.
+NOTE the version drift: baseline/batch results are v4 & v5, but the
+configs are "V3" and "V5". Reconcile naming when you touch them.
+
+
+----------------------------------------------------------------
+STEP 8  [MOVE] Group evaluation/baseline scripts → eval/
+----------------------------------------------------------------
+Move into eval/: test.py, test_multi.py, baseline.py, batch_baseline.py,
+compare_heuristics.py, llm_baseline.py.
+ts_train.py and ts_test.py stay at root (they are the primary entry
+points). See CAVEAT below about imports — this MOVE is the riskiest.
+
+
+----------------------------------------------------------------
+STEP 9  [REFACTOR] Rename for consistency (do alongside STEP 8)
+----------------------------------------------------------------
+The filenames and their docstring headers disagree:
+  - test_multi.py   header says "batch_test.py"   → rename test_batch.py
+  - batch_baseline.py is fine but pair it as       → baseline_batch.py
+  - test.py (single-episode renderer)              → test_single.py
+Pick one convention (suggest: <thing>_<single|batch>.py) and make the
+docstring header match the actual filename in every script.
+
+
+----------------------------------------------------------------
+STEP 10 [REFACTOR] Replace edit-the-constants blocks with CLI flags
+----------------------------------------------------------------
+test.py, test_multi.py, baseline.py, batch_baseline.py,
+compare_heuristics.py all carry a "CONFIGURE HERE" block of module-level
+constants (CONFIG_FILE / CHECKPOINT / *_FILE). This is the single
+biggest usability wart. Convert each to argparse (reuse arguments.py
+style) so runs are reproducible and scriptable. Until then, at minimum
+make CHECKPOINT default to the latest run under logs/ instead of a
+hard-coded timestamp (test.py points at a specific 2026.05.22 dir).
+
+
+----------------------------------------------------------------
+STEP 11 [MOVE] issues.txt + this plan → docs/
+----------------------------------------------------------------
+Move issues.txt, declutter_plan.txt, tooling_suggestions.txt into docs/
+to keep the root clean. Leave CLAUDE.md at root (tools expect it there).
+
+
+----------------------------------------------------------------
+STEP 12 [REFACTOR] Fix requirements.txt
+----------------------------------------------------------------
+(Also flagged in issues.txt STEP 8.) It omits torch, py3dbp
+(baseline.py), the LLM SDK used by llm_baseline.py, and PIL/imageio
+(GIF). Add them, and add a comment that tianshou is VENDORED (do not
+pip install — it shadows ./tianshou). Consider splitting into
+requirements.txt (core) + requirements-eval.txt (baselines/LLM).
+
+
+----------------------------------------------------------------
+STEP 13 [KEEP] Things to explicitly NOT touch
+----------------------------------------------------------------
+  - envs/Packing/*           the environment — core
+  - tianshou/                vendored dependency, imports rely on it
+  - model.py, tools.py, arguments.py, mycollector.py,
+    masked_ppo.py, masked_a2c.py, render.py, ts_train.py, ts_test.py
+  - cfg/config.yaml, cfg/config_v5.yaml
+  - report/                  thesis deliverables
+  - .env                     keep gitignored (holds the LLM API key)
+
+
+================================================================
+SECTION C — CAVEAT ON MOVING .py FILES (STEP 8/11)
+================================================================
+The scripts import the core modules by bare name (`import arguments`,
+`from tools import ...`, `from ts_train import build_net`) and several
+do `sys.path.insert(0, '.')`. They only work because they run from the
+repo root. If you move them into eval/ you MUST either:
+  (a) keep running them from root as `python eval/test_single.py`, and
+      change their sys.path insert to the repo root (Path(__file__).
+      parents[1]); OR
+  (b) turn the core into an installable package (src/ + pyproject /
+      `pip install -e .`) and import `from palletcc import ...`.
+Option (a) is the low-effort path consistent with "minimal". Option (b)
+is the clean long-term answer but is a bigger refactor — do it only if
+you want the codebase pip-installable.
+
+RECOMMENDATION for a thesis-scale repo: do STEPS 1–7 and 11–12 now
+(all low-risk, big visual win), defer STEP 8–10 until you have a free
+afternoon, and only consider the src/ package (option b) if the project
+outlives the thesis.
+
+
+================================================================
+SECTION D — QUICK WIN SUMMARY (if you only do five things)
+================================================================
+1. Rewrite .gitignore (gopt_env/, output/, .DS_Store, __pycache__).
+2. Delete Extra/ (rescue Extra/README.md → docs/).
+3. Delete .DS_Store files and cfg/dummy_config.yaml.
+4. Untrack output/.
+5. Make data/ and results/ folders; move the loose .txt I/O files in.
+These five remove ~2M of clutter and ~50 stray files without touching
+a single import.

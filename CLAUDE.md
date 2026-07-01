@@ -13,7 +13,7 @@ centre-of-gravity constraints.
 
 It is an adaptation of **GOPT** (*Generalizable Online 3D Bin Packing via
 Transformer-based DRL*, RA-L 2024 — original README preserved at
-`Extra/README.md`). The fork replaces the generic bin with a pallet model that
+`docs/README.md`). The fork replaces the generic bin with a pallet model that
 adds: per-item **weight**, a **weightmap**, **payload / gross-weight limits**,
 **centre-of-gravity** tracking, **net-margin** rim exclusion, **heavy-bottom**
 ordering, post-episode **net stability** checks, and a **k-item lookahead
@@ -21,11 +21,45 @@ window**.
 
 Not a git repository. `MTP` in the path = Master's Thesis Project.
 
+## Repo layout
+
+Core RL code (`arguments.py`, `tools.py`, `model.py`, `render.py`,
+`mycollector.py`, `masked_ppo.py`, `masked_a2c.py`, `ts_train.py`,
+`ts_test.py`) plus `envs/Packing/`, `tianshou/`, and `cfg/` stay flat at the
+repo root — these are the primary entry points and are imported by bare name
+(`import arguments`, `from tools import ...`) from scripts that expect to run
+with the repo root on `sys.path` and as their working directory.
+
+- `eval/` — every non-training script: `test_single.py` (was `test.py`),
+  `test_batch.py` (was `test_multi.py`), `baseline.py`, `baseline_batch.py`
+  (was `batch_baseline.py`), `compare_heuristics.py`, `llm_baseline.py`. Each
+  inserts the repo root onto `sys.path` itself
+  (`sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))`)
+  so they can be run as `./gopt_env/bin/python eval/<script>.py` from the repo
+  root — but they still must be run from the repo root (their `CONFIG_FILE` /
+  `data/...` / `results/...` path constants are relative to it). That
+  `sys.path` line must come *before* any `tianshou`/`tools`/`arguments`/
+  `ts_train` import in the file, or the vendored `tianshou/` gets shadowed by
+  whatever `tianshou` pip package is on the venv (breaks with
+  `ModuleNotFoundError: No module named 'gym'`).
+- `data/` — evaluation inputs: `input.txt`, `v3_test_cases.txt`,
+  `v5_test_cases.txt`.
+- `results/` — recorded run outputs kept as thesis evidence:
+  `baseline_results_v4.txt`/`_v5.txt`, `batch_results_v4.txt`/`_v5.txt`,
+  `heuristic_comparison.txt`, `llm_results_v5.txt`. Note the version-naming
+  drift: these are named v4/v5 even though the configs they came from are
+  called "V3" and "V5" — not yet reconciled.
+- `docs/` — `README.md` (original GOPT README), `issues.txt` (known bugs),
+  `declutter_plan.txt`, `tooling_suggestions.txt`.
+- `report/` — thesis figures/logs, kept as-is.
+- `logs/`, `output/` — gitignored, regenerated locally by training/eval runs.
+
 ## Running things
 
 The Python venv is **`gopt_env/`** (Python 3.13). Use `./gopt_env/bin/python`.
 **Tianshou 0.5.0 is vendored** in `tianshou/` (not pip-installed) and imports
-from the local copy — do not assume the pip version.
+from the local copy — do not assume the pip version. All commands below are
+run from the repo root.
 
 ```bash
 # Train (PPO by default). NOTE: arguments.py default --config is a nonexistent
@@ -36,16 +70,17 @@ from the local copy — do not assume the pip version.
 ./gopt_env/bin/python ts_test.py --config cfg/config.yaml --ckp logs/<run>/policy_step_final.pth
 
 # Single episode → PNGs + GIF in output/ (edit CONFIG_FILE/CHECKPOINT/INPUT_FILE
-# constants at the top of the file; reads items from input.txt)
-./gopt_env/bin/python test.py
+# constants at the top of the file; reads items from data/input.txt)
+./gopt_env/bin/python eval/test_single.py
 
-# Batch the trained policy over multi-case files (edit the CONFIGURE block)
-./gopt_env/bin/python test_multi.py        # header still calls itself batch_test.py
+# Batch the trained policy over multi-case files in data/ (edit the CONFIGURE block)
+./gopt_env/bin/python eval/test_batch.py
 
 # Non-RL baselines & heuristics for comparison (edit CONFIGURE block in each)
-./gopt_env/bin/python baseline.py          # Greedy + py3dbp online/offline, single case
-./gopt_env/bin/python batch_baseline.py    # baselines over a multi-case file
-./gopt_env/bin/python compare_heuristics.py  # greedy rules over the EMS action space
+./gopt_env/bin/python eval/baseline.py            # Greedy + py3dbp online/offline, single case
+./gopt_env/bin/python eval/baseline_batch.py       # baselines over a multi-case file
+./gopt_env/bin/python eval/compare_heuristics.py   # greedy rules over the EMS action space
+./gopt_env/bin/python eval/llm_baseline.py         # Claude as a packing agent (needs ANTHROPIC_API_KEY in .env)
 ```
 
 Flags handled by `arguments.py`: `--config`, `--ckp`, `--no-cuda`, `--device N`,
@@ -58,7 +93,6 @@ Flags handled by `arguments.py`: `--config`, `--ckp`, `--no-cuda`, `--device N`,
 - **`config_v5.yaml`** — "V5": `box_type: random`, items drawn by
   `WeightedBoxCreator` from a size range derived from `*_frac` fractions of the
   pallet dims; geometry-only reward; higher lr/entropy, more epochs.
-- **`dummy_config.yaml`** — scratch.
 
 `arguments.get_args()` expands the item set: `box_size_set` is built as the
 cartesian product of footprint/height ranges (`foot_min/max_frac × pallet`,
@@ -103,7 +137,7 @@ render.py      → VTKRender (live/offscreen 3D visualisation)
     `(w, l)` when `rot_flag` is set (so the commented-out rotated-`dim` line must
     stay commented — uncommenting it would rotate twice). The only thing that
     uses the *unrotated* dims wrongly is `render_box` (visual only). See
-    `issues.txt` for known bugs.
+    `docs/issues.txt` for known bugs.
 - **`palletContainer.py`** (`PalletContainer`) — all the physics: heightmap,
   weightmap, EMS candidate generation with net-margin clipping (`candidate_from_EMS`),
   feasibility checks (`_check_ems`: size→boundary→margin→gravity→height→payload→
@@ -140,21 +174,22 @@ inside the observation (`obs.mask`); `MaskedPPOPolicy.forward` /
 - `logs/<run_name>/` — per-run TensorBoard logs + a snapshot of `config`,
   `model.py`, `arguments.py`, plus `policy_step_best.pth`, `checkpoint.pth`,
   `policy_step_final.pth`. Run name encodes pallet size, scheme, `k_placement`,
-  `k_max`, `box_type`, algo, seed, optimizer, timestamp.
-- `output/` — `step_*.png`, `packing_sequence.gif`, `episode_log.txt` from `test.py`.
-- `report/`, `Extra/` — thesis report assets and scratch experiments
-  (`Extra/README.md` is the original GOPT README).
-- `*_test_cases.txt`, `*_results_*.txt`, `heuristic_comparison.txt` — evaluation
-  inputs and recorded results for the RL-vs-baseline comparison.
+  `k_max`, `box_type`, algo, seed, optimizer, timestamp. Gitignored.
+- `output/` — `step_*.png`, `packing_sequence.gif`, `episode_log.txt` from
+  `eval/test_single.py`. Gitignored, recreated on every run.
+- `report/` — thesis report figures/logs, kept as-is.
+- `data/`, `results/` — evaluation inputs and recorded results for the
+  RL-vs-baseline comparison (see Repo layout above).
 
 ## Conventions
 
 - Dimensions/positions are integer grid units; `(l, w, h, weight)` tuples
   throughout, with `weight` in kg.
-- Many of the runnable scripts (`test.py`, `test_multi.py`, `baseline.py`,
-  `batch_baseline.py`, `compare_heuristics.py`) are configured by editing
-  `CONFIG_FILE` / `CHECKPOINT` / `*_FILE` constants near the top rather than via
-  CLI flags. Check that block before running.
+- Many of the runnable scripts (`eval/test_single.py`, `eval/test_batch.py`,
+  `eval/baseline.py`, `eval/baseline_batch.py`, `eval/compare_heuristics.py`,
+  `eval/llm_baseline.py`) are configured by editing `CONFIG_FILE` /
+  `CHECKPOINT` / `*_FILE` constants near the top rather than via CLI flags.
+  Check that block before running.
 - Keep the env's physics in sync across `palletContainer.py` and the baselines —
-  `baseline.py` deliberately reimplements the same gravity/stability/margin rules
-  so comparisons are fair.
+  `eval/baseline.py` deliberately reimplements the same gravity/stability/margin
+  rules so comparisons are fair.

@@ -181,6 +181,80 @@ inside the observation (`obs.mask`); `MaskedPPOPolicy.forward` /
 - `data/`, `results/` — evaluation inputs and recorded results for the
   RL-vs-baseline comparison (see Repo layout above).
 
+## Code style
+
+House style for the refactor pass and all new code. Keep changes to
+*readability*, not behavior — physics/RL logic must stay bit-for-bit
+equivalent unless a change is explicitly called out and verified.
+
+- **Naming**: `snake_case` for functions/variables/modules, `PascalCase` for
+  classes, `UPPER_SNAKE_CASE` for module-level constants (e.g. `CONFIG_FILE`).
+  Names should say what a value *is*, not its type (`pallet_size` not
+  `pallet_size_list`). Keep the existing domain vocabulary (`ems`, `cog`,
+  `heightmap`, `k_lookahead`, etc.) — don't rename physics/RL terms to
+  "clearer" generic ones.
+- **Type hints**: add them to function signatures you touch (params + return)
+  when the type isn't obvious from the name or a default value. Don't do a
+  blanket pass adding hints to untouched code, and don't hint obvious locals.
+- **Docstrings**: one-line `"""Summary."""` for any public function/class
+  whose behavior isn't obvious from its name and signature. Skip trivial
+  getters/dataclass-style `__init__`s. No multi-paragraph docstrings, no
+  param-by-param docstring blocks — the signature (with type hints) carries
+  that.
+- **Comments**: explain *why*, never *what*. A comment is justified only for
+  a non-obvious invariant, a workaround, or a subtlety a reader would
+  otherwise miss (e.g. the rotation-order note on `palletEnv.py`'s
+  `_idx_to_pos`, or the sentinel-value note in `ems.py`). Delete comments
+  that just restate the code.
+- **Imports**: stdlib, then third-party, then local — one blank line between
+  groups, alphabetized within a group. No wildcard imports. No unused
+  imports.
+- **Line length**: soft limit ~100 cols; break for readability, not to hit an
+  exact number.
+- **Errors**: validate only at real boundaries (CLI args, config/file
+  loading, external API calls). Don't add defensive checks for states the
+  code already guarantees internally — that's noise, not safety, in a
+  research codebase like this one.
+- **Functions**: prefer small, single-purpose functions over long ones, but
+  don't split a cohesive physics/math routine just to shorten it — clarity
+  of the algorithm beats line count (e.g. `_check_ems`'s ordered checks
+  should stay one function).
+- **No behavior changes disguised as cleanup**: if a refactor pass reveals an
+  actual bug, stop and flag it separately (see `docs/issues.txt` /
+  `docs/resolved_issues.txt` for the format) rather than silently fixing it
+  inline.
+- **Formatting**: standard `black`-compatible 4-space indentation; no
+  reformatting-only diffs mixed with logic edits — keep them as separate
+  passes if both are needed.
+
+## Refactor sequence
+
+Files ordered smallest/most-isolated → largest/most-central, so the style
+settles on low-risk files before touching the physics/RL core. Do one file
+per pass, verify (`py_compile` + a smoke run per "Running things" above)
+before moving to the next:
+
+1. `envs/Packing/box.py`
+2. `arguments.py`
+3. `tools.py`
+4. `render.py`
+5. `envs/Packing/palletCreator.py`
+6. `envs/Packing/ems.py`
+7. `masked_a2c.py`
+8. `masked_ppo.py`
+9. `mycollector.py`
+10. `envs/Packing/palletContainer.py`
+11. `envs/Packing/palletEnv.py`
+12. `model.py`
+13. `ts_train.py`
+14. `ts_test.py`
+15. `eval/baseline.py`
+16. `eval/test_single.py`
+17. `eval/test_batch.py`
+18. `eval/baseline_batch.py`
+19. `eval/compare_heuristics.py`
+20. `eval/llm_baseline.py`
+
 ## Conventions
 
 - Dimensions/positions are integer grid units; `(l, w, h, weight)` tuples

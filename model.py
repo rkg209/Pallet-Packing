@@ -201,11 +201,14 @@ class ShareNet(nn.Module):
         mask: Union[np.ndarray, torch.Tensor] = None,
     ) -> Tuple[torch.Tensor, torch.Tensor, Any]:
         if not isinstance(obs, torch.Tensor):
-            obs = torch.as_tensor(obs, dtype=torch.float32, device=self.device) * self.factor
+            obs = torch.as_tensor(obs, dtype=torch.float32, device=self.device)
 
         hm, wm, next_size, placements = obs2input(
             obs, self.container_size, self.k_max
         )
+        # wm is already log1p-normalised by get_normalised_weightmap(); only
+        # the grid-unit channels (lengths/positions) need the size factor.
+        hm, next_size, placements = hm * self.factor, next_size * self.factor, placements * self.factor
 
         item_emb  = self.item_encoder(next_size)
         place_emb = self.placement_encoder(placements)
@@ -256,7 +259,10 @@ class ActorHead(nn.Module):
         mask_for_attn = None
         if self.padding_mask:
             mask = torch.as_tensor(obs.mask, dtype=torch.bool, device=self.device)
-            mask_for_attn = torch.sum(mask.reshape(B, -1, 2), dim=-1).bool()
+            k_max = mask.shape[-1] // (2 * self.preprocess.k_placement)
+            mask_for_attn = mask.reshape(
+                B, k_max, 2, self.preprocess.k_placement
+            ).any(dim=2).reshape(B, -1)
 
         item_emb, ems_emb, hidden = self.preprocess(obs.obs, state, mask_for_attn)
         item_emb = self.layer_1(item_emb)
@@ -311,7 +317,8 @@ class CriticHead(nn.Module):
     ) -> torch.Tensor:
         B    = obs.shape[0]
         mask = torch.as_tensor(obs.mask, dtype=torch.bool, device=self.device)
-        mask = torch.sum(mask.reshape(B, -1, 2), dim=-1).bool()
+        k_max = mask.shape[-1] // (2 * self.k_placement)
+        mask = mask.reshape(B, k_max, 2, self.k_placement).any(dim=2).reshape(B, -1)
 
         if self.padding_mask:
             item_emb, ems_emb, _ = self.preprocess(obs.obs, mask)

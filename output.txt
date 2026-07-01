@@ -1,0 +1,407 @@
+################################################################
+# 0. Sanity: interpreter, vendored tianshou, env registration
+################################################################
+torch      2.11.0
+tianshou   0.5.0 /Users/rahul/MTP/Pallet-CC/tianshou/__init__.py
+PalletPack-v1 registered: True
+
+################################################################
+# 1. Train (PPO, cfg/config_v5.yaml)
+################################################################
+Pallet item set: [[2, 2, 2], [2, 2, 3], [2, 2, 4], [2, 2, 5], [2, 3, 2], [2, 3, 3], [2, 3, 4], [2, 3, 5], [2, 4, 2], [2, 4, 3], [2, 4, 4], [2, 4, 5], [2, 5, 2], [2, 5, 3], [2, 5, 4], [2, 5, 5], [3, 2, 2], [3, 2, 3], [3, 2, 4], [3, 2, 5], [3, 3, 2], [3, 3, 3], [3, 3, 4], [3, 3, 5], [3, 4, 2], [3, 4, 3], [3, 4, 4], [3, 4, 5], [3, 5, 2], [3, 5, 3], [3, 5, 4], [3, 5, 5], [4, 2, 2], [4, 2, 3], [4, 2, 4], [4, 2, 5], [4, 3, 2], [4, 3, 3], [4, 3, 4], [4, 3, 5], [4, 4, 2], [4, 4, 3], [4, 4, 4], [4, 4, 5], [4, 5, 2], [4, 5, 3], [4, 5, 4], [4, 5, 5], [5, 2, 2], [5, 2, 3], [5, 2, 4], [5, 2, 5], [5, 3, 2], [5, 3, 3], [5, 3, 4], [5, 3, 5], [5, 4, 2], [5, 4, 3], [5, 4, 4], [5, 4, 5], [5, 5, 2], [5, 5, 3], [5, 5, 4], [5, 5, 5]]
+  footprint range: 2 to 5
+  height range:    2 to 5
+  item set size:   64
+  k_max (lookahead): 1
+Epoch #1: 2001it [00:48, 40.88it/s, env_step=2000, len=18.0, loss=-0.001, loss/clip=-0.006, loss/ent=1.138, loss/vf=0.031, n/ep=1, n/st=5, rew=0.620]   
+Epoch #1: test_reward: 0.595400 ± 0.090415, best_reward: 0.595400 ± 0.090415 in #1
+Epoch #2: 2001it [00:48, 41.45it/s, env_step=4000, len=18.0, loss=0.006, loss/clip=-0.011, loss/ent=0.697, loss/vf=0.048, n/ep=0, n/st=5, rew=0.711]    
+Epoch #2: test_reward: 0.656600 ± 0.066716, best_reward: 0.656600 ± 0.066716 in #2
+Epoch #3: 2001it [00:45, 43.62it/s, env_step=6000, len=15.0, loss=-0.013, loss/clip=-0.004, loss/ent=1.251, loss/vf=0.008, n/ep=1, n/st=5, rew=0.557]   
+Epoch #3: test_reward: 0.548900 ± 0.096688, best_reward: 0.656600 ± 0.066716 in #2
+Epoch #4: 2001it [00:46, 43.24it/s, env_step=8000, len=17.0, loss=-0.015, loss/clip=-0.006, loss/ent=1.773, loss/vf=0.016, n/ep=0, n/st=5, rew=0.606]   
+Epoch #4: test_reward: 0.521800 ± 0.098187, best_reward: 0.656600 ± 0.066716 in #2
+Epoch #5: 2001it [00:47, 41.96it/s, env_step=10000, len=11.0, loss=-0.012, loss/clip=0.001, loss/ent=1.788, loss/vf=0.010, n/ep=1, n/st=5, rew=0.459]   
+Epoch #5: test_reward: 0.530100 ± 0.083159, best_reward: 0.656600 ± 0.066716 in #2
+Epoch #6: 2001it [00:47, 42.32it/s, env_step=12000, len=11.0, loss=-0.014, loss/clip=-0.002, loss/ent=1.796, loss/vf=0.011, n/ep=0, n/st=5, rew=0.403]  
+Epoch #6: test_reward: 0.518200 ± 0.078100, best_reward: 0.656600 ± 0.066716 in #2
+Epoch #7: 2001it [00:46, 43.01it/s, env_step=14000, len=13.0, loss=-0.006, loss/clip=0.002, loss/ent=1.635, loss/vf=0.017, n/ep=1, n/st=5, rew=0.442]   
+Epoch #7: test_reward: 0.559600 ± 0.098351, best_reward: 0.656600 ± 0.066716 in #2
+Epoch #8: 2001it [00:47, 41.88it/s, env_step=16000, len=11.0, loss=-0.042, loss/clip=-0.043, loss/ent=0.814, loss/vf=0.017, n/ep=0, n/st=5, rew=0.595]  
+Epoch #8: test_reward: 0.582200 ± 0.069459, best_reward: 0.656600 ± 0.066716 in #2
+Epoch #9: 2001it [00:47, 41.75it/s, env_step=18000, len=15.0, loss=-0.028, loss/clip=-0.018, loss/ent=1.661, loss/vf=0.014, n/ep=1, n/st=5, rew=0.621]  
+Epoch #9: test_reward: 0.603900 ± 0.072821, best_reward: 0.656600 ± 0.066716 in #2
+Epoch #10: 2001it [00:48, 41.57it/s, env_step=20000, len=12.0, loss=-0.020, loss/clip=-0.009, loss/ent=1.506, loss/vf=0.009, n/ep=1, n/st=5, rew=0.564] 
+Epoch #10: test_reward: 0.563000 ± 0.102663, best_reward: 0.656600 ± 0.066716 in #2
+('Finished training!\n'
+ "{'duration': '480.18s', 'train_time/model': '410.54s', 'test_step': 1541, "
+ "'test_episode': 110, 'test_time': '4.97s', 'test_speed': '309.75 step/s', "
+ "'best_reward': 0.6566000000000002, 'best_result': '0.66 ± 0.07', "
+ "'train_step': 20000, 'train_episode': 1458, 'train_time/collector': "
+ "'64.67s', 'train_speed': '42.09 step/s'}")
+Testing agent ...
+Result over 1000 episodes: ratio=0.5779 ± 0.0987  items=14.02
+  weight_ratio=0.0000  cog_offset=0.1779  height_std=0.3261  net_stable=0.9960
+Using checkpoint: logs/PalletPack-v1_10-10-10_EMS_80_k1_random_PPO_seed42_Adam_2026.07.01-16-12-03/policy_step_final.pth
+
+################################################################
+# 2. Evaluate the checkpoint over test-episode rollouts
+################################################################
+Pallet item set: [[2, 2, 2], [2, 2, 3], [2, 2, 4], [2, 2, 5], [2, 3, 2], [2, 3, 3], [2, 3, 4], [2, 3, 5], [2, 4, 2], [2, 4, 3], [2, 4, 4], [2, 4, 5], [2, 5, 2], [2, 5, 3], [2, 5, 4], [2, 5, 5], [3, 2, 2], [3, 2, 3], [3, 2, 4], [3, 2, 5], [3, 3, 2], [3, 3, 3], [3, 3, 4], [3, 3, 5], [3, 4, 2], [3, 4, 3], [3, 4, 4], [3, 4, 5], [3, 5, 2], [3, 5, 3], [3, 5, 4], [3, 5, 5], [4, 2, 2], [4, 2, 3], [4, 2, 4], [4, 2, 5], [4, 3, 2], [4, 3, 3], [4, 3, 4], [4, 3, 5], [4, 4, 2], [4, 4, 3], [4, 4, 4], [4, 4, 5], [4, 5, 2], [4, 5, 3], [4, 5, 4], [4, 5, 5], [5, 2, 2], [5, 2, 3], [5, 2, 4], [5, 2, 5], [5, 3, 2], [5, 3, 3], [5, 3, 4], [5, 3, 5], [5, 4, 2], [5, 4, 3], [5, 4, 4], [5, 4, 5], [5, 5, 2], [5, 5, 3], [5, 5, 4], [5, 5, 5]]
+  footprint range: 2 to 5
+  height range:    2 to 5
+  item set size:   64
+  k_max (lookahead): 1
+episode    1  ratio: 0.7060  items: 17
+episode    2  ratio: 0.7090  items: 11
+episode    3  ratio: 0.6080  items: 15
+episode    4  ratio: 0.6170  items: 16
+episode    5  ratio: 0.6110  items: 11
+episode    6  ratio: 0.6790  items: 15
+episode    7  ratio: 0.5020  items: 9
+episode    8  ratio: 0.6290  items: 15
+episode    9  ratio: 0.6970  items: 17
+episode   10  ratio: 0.6560  items: 13
+episode   11  ratio: 0.6200  items: 16
+episode   12  ratio: 0.4200  items: 12
+episode   13  ratio: 0.7570  items: 18
+episode   14  ratio: 0.4280  items: 11
+episode   15  ratio: 0.5280  items: 15
+episode   16  ratio: 0.6000  items: 19
+episode   17  ratio: 0.4850  items: 9
+episode   18  ratio: 0.6630  items: 17
+episode   19  ratio: 0.6370  items: 16
+episode   20  ratio: 0.6280  items: 17
+---------------------------------------------------
+mean ratio : 0.6090 ± 0.0902
+mean items : 14.45
+weight_ratio : 0.0000
+cog_offset   : 0.1600
+net_stable   : 1.0000
+
+################################################################
+# 3. Single-episode inspection -> output/*.png + packing_sequence.gif
+################################################################
+No input file — using random items from config.
+
+Pallet item set: [[2, 2, 2], [2, 2, 3], [2, 2, 4], [2, 2, 5], [2, 3, 2], [2, 3, 3], [2, 3, 4], [2, 3, 5], [2, 4, 2], [2, 4, 3], [2, 4, 4], [2, 4, 5], [2, 5, 2], [2, 5, 3], [2, 5, 4], [2, 5, 5], [3, 2, 2], [3, 2, 3], [3, 2, 4], [3, 2, 5], [3, 3, 2], [3, 3, 3], [3, 3, 4], [3, 3, 5], [3, 4, 2], [3, 4, 3], [3, 4, 4], [3, 4, 5], [3, 5, 2], [3, 5, 3], [3, 5, 4], [3, 5, 5], [4, 2, 2], [4, 2, 3], [4, 2, 4], [4, 2, 5], [4, 3, 2], [4, 3, 3], [4, 3, 4], [4, 3, 5], [4, 4, 2], [4, 4, 3], [4, 4, 4], [4, 4, 5], [4, 5, 2], [4, 5, 3], [4, 5, 4], [4, 5, 5], [5, 2, 2], [5, 2, 3], [5, 2, 4], [5, 2, 5], [5, 3, 2], [5, 3, 3], [5, 3, 4], [5, 3, 5], [5, 4, 2], [5, 4, 3], [5, 4, 4], [5, 4, 5], [5, 5, 2], [5, 5, 3], [5, 5, 4], [5, 5, 5]]
+  footprint range: 2 to 5
+  height range:    2 to 5
+  item set size:   64
+  k_max (lookahead): 1
+Checkpoint: logs/PalletPack-v1_10-10-10_EMS_80_k1_random_PPO_seed42_Adam_2026.07.01-16-12-03/policy_step_final.pth
+
+VTK renderer ready.
+
+========================================================================
+Step       Item (l,w,h,wt)  Pos (x,y,z)  Rot   Reward   Ratio     CoG
+========================================================================
+   1  ( 4, 3, 4, 20.0kg)  ( 0, 0, 0)        0.0480  0.0480  0.6519
+   2  ( 3, 2, 5, 15.3kg)  ( 0, 0, 4)    R   0.0300  0.0780  0.6952
+   3  ( 3, 2, 4, 20.0kg)  ( 0, 2, 4)        0.0240  0.1020  0.6419
+   4  ( 3, 5, 2, 20.0kg)  ( 4, 0, 0)    R   0.0300  0.1320  0.5281
+   5  ( 3, 3, 3, 20.0kg)  ( 0, 4, 2)        0.0270  0.1590  0.4784
+   6  ( 3, 5, 3, 20.0kg)  ( 7, 0, 0)        0.0450  0.2040  0.3847
+   7  ( 3, 3, 2, 20.0kg)  ( 4, 0, 3)    R   0.0180  0.2220  0.3861
+   8  ( 5, 5, 2, 20.0kg)  ( 0, 4, 3)        0.0500  0.2720  0.3362
+   9  ( 5, 4, 4, 15.0kg)  ( 3, 0, 5)        0.0800  0.3520  0.3346
+  10  ( 5, 4, 5, 20.0kg)  ( 0, 4, 5)        0.1000  0.4520  0.3082
+  11  ( 4, 5, 4, 20.0kg)  ( 5, 5, 0)        0.0800  0.5320  0.2358
+  12  ( 2, 5, 5,  9.4kg)  ( 5, 4, 4)    R   0.0500  0.5820  0.2150
+  13  ( 2, 5, 4, 20.0kg)  ( 8, 0, 4)    R   0.0400  0.6220  0.1988
+  14  ( 3, 2, 3, 19.3kg)  ( 0, 8, 5)        0.0180  0.6400  0.1665
+  15  ( 2, 5, 3,  2.9kg)  ( 8, 0, 7)    R   0.0300  0.6700  0.1638
+  16  ( 2, 2, 3, 16.2kg)  ( 7, 5, 4)    R   0.0120  0.6820  0.1336
+  17  ( 3, 2, 4, 20.0kg)  ( 7, 7, 4)    R   0.0240  0.7060  0.0844
+========================================================================
+
+EPISODE SUMMARY
+  Items packed   : 17
+  Volume ratio   : 0.7060
+  Weight ratio   : 0.0000
+  CoG offset     : 0.0844  (0=centred)
+  Height std     : 0.2381  (0=flat)
+  Net stable     : True
+  Total reward   : 0.7060
+
+Log written : output/episode_log.txt
+GIF saved  : output/packing_sequence.gif  (17 frames)
+PNGs saved : 17 frames in output/
+
+################################################################
+# 4. RL policy over the full multi-case file -> results/batch_results_v5.txt
+################################################################
+Pallet item set: [[2, 2, 2], [2, 2, 3], [2, 2, 4], [2, 2, 5], [2, 3, 2], [2, 3, 3], [2, 3, 4], [2, 3, 5], [2, 4, 2], [2, 4, 3], [2, 4, 4], [2, 4, 5], [2, 5, 2], [2, 5, 3], [2, 5, 4], [2, 5, 5], [3, 2, 2], [3, 2, 3], [3, 2, 4], [3, 2, 5], [3, 3, 2], [3, 3, 3], [3, 3, 4], [3, 3, 5], [3, 4, 2], [3, 4, 3], [3, 4, 4], [3, 4, 5], [3, 5, 2], [3, 5, 3], [3, 5, 4], [3, 5, 5], [4, 2, 2], [4, 2, 3], [4, 2, 4], [4, 2, 5], [4, 3, 2], [4, 3, 3], [4, 3, 4], [4, 3, 5], [4, 4, 2], [4, 4, 3], [4, 4, 4], [4, 4, 5], [4, 5, 2], [4, 5, 3], [4, 5, 4], [4, 5, 5], [5, 2, 2], [5, 2, 3], [5, 2, 4], [5, 2, 5], [5, 3, 2], [5, 3, 3], [5, 3, 4], [5, 3, 5], [5, 4, 2], [5, 4, 3], [5, 4, 4], [5, 4, 5], [5, 5, 2], [5, 5, 3], [5, 5, 4], [5, 5, 5]]
+  footprint range: 2 to 5
+  height range:    2 to 5
+  item set size:   64
+  k_max (lookahead): 1
+Loaded 25 test cases from data/v5_test_cases.txt
+Checkpoint : logs/PalletPack-v1_10-10-10_EMS_80_k1_random_PPO_seed42_Adam_2026.07.01-16-12-03/policy_step_final.pth
+Config     : cfg/config_v5.yaml
+
+ID        Items   RL ratio  RL items  Description
+----------------------------------------------------------------------
+VA-01        30     1.0000         8  30 × (5×5×5)
+VA-02        30     0.7500        15  30 × (2×5×5)
+VA-03        30     0.6800        17  30 × (5×2×4)
+VA-04        30     0.8400        14  30 × (3×4×5)
+VA-05        30     0.7290        27  30 × (3×3×3)
+VB-06        28     1.0000         8  14 × (5×5×5) then 14 × (2×2×2)
+VB-07        28     0.3620        16  14 × (2×2×2) then 14 × (5×5×5)
+VB-08        30     0.9500        17  15 × (5×5×2) then 15 × (5×5×4)
+VB-09        30     0.8000         8  15 × (5×5×4) then 15 × (5×5×2)
+VC-10        27     0.7950        20  random seed=276 n=27
+VC-11        26     0.5670        14  random seed=339 n=26
+VC-12        27     0.4530        11  random seed=150 n=27
+VC-13        26     0.5520        12  random seed=334 n=26
+VC-14        28     0.5370        16  random seed=447 n=28
+VC-15        25     0.6760        11  random seed=43  n=25
+VC-16        29     0.5160        10  random seed=161 n=29
+VD-17        28     0.4880         9  random seed=301 n=28
+VD-18        26     0.6480        17  random seed=22  n=26
+VD-19        30     0.7110        18  random seed=376 n=30
+VE-20        27     0.6660        14  random seed=234 n=27
+VE-21        27     0.6040        17  random seed=311 n=27
+VE-22        30     0.6700        15  random seed=461 n=30
+VE-23        28     0.4920        11  random seed=65  n=28
+VF-24        25     0.6930        13  random seed=450 n=25
+VF-25        28     0.5870        17  random seed=28  n=28
+
+Results written to : results/batch_results_v5.txt
+Mean ratio         : 0.6706
+Mean items packed  : 14.20
+
+################################################################
+# 5. Baseline 1 — Greedy + py3dbp online/offline, single case
+################################################################
+==========================================================
+  Pallet Packing — Baseline Comparison
+==========================================================
+  Config       : cfg/config_v5.yaml
+  Items from   : data/input.txt
+  Pallet       : 10 × 10 × 10   (volume = 1000)
+  Net margin   : 0
+  Orientations : 2   (0° and 90° around z-axis)
+  Stability    : >= 50% base support
+
+  #        l     w     h      vol
+  --------------------------------
+  1        5     2     5       50
+  2        5     5     2       50
+  3        4     3     3       36
+  4        3     3     2       18
+  5        2     5     2       20
+  6        5     3     4       60
+  7        5     2     3       30
+  8        3     3     5       45
+  9        2     2     2        8
+  10       5     4     3       60
+  11       4     4     3       48
+  12       3     3     3       27
+  13       4     3     4       48
+  14       2     3     5       30
+  15       3     5     3       45
+  16       5     4     3       60
+  17       2     4     5       40
+  18       3     3     4       36
+  19       2     4     4       32
+  20       3     3     5       45
+  21       2     5     4       40
+  22       2     2     2        8
+  23       4     5     3       60
+  24       5     4     3       60
+  25       4     5     2       40
+  26       4     2     2       16
+  27       3     3     3       27
+  28       3     4     3       36
+  29       2     3     2       12
+  30       5     3     5       75
+  --------------------------------
+        Total item vol : 1162
+       Theoretical max : 1.1620  (if all items fit perfectly)
+
+  Running Greedy (online) ...
+  Running py3dbp online ...
+  [ERROR] py3dbp not installed — run: pip install py3dbp
+  Running py3dbp offline ...
+  [ERROR] py3dbp not installed — run: pip install py3dbp
+
+==========================================================
+  Method                         Volume ratio
+  --------------------------------------------
+  Greedy — online                      0.6750
+  py3dbp — online                      0.0000
+  py3dbp — offline (oracle)            0.0000
+==========================================================
+
+  Greedy (online)    — heightmap scan, one item at a time.
+  py3dbp (online)    — extreme-point packer, one item at a time.
+  py3dbp (offline)   — global solver, sees all items upfront.
+
+  Online methods have the same information as the RL agent.
+  Offline is an oracle upper-bound — not a fair comparison.
+
+################################################################
+# 6. Baselines over the SAME multi-case file -> results/baseline_results_v5.txt
+################################################################
+Loaded 25 test cases from data/v5_test_cases.txt
+Pallet : 10×10×10   net_margin=0
+
+ID          n    Greedy    py3 on    py3 off  description
+------------------------------------------------------------------------
+  [ERROR] py3dbp not installed — run: pip install py3dbp
+  [ERROR] py3dbp not installed — run: pip install py3dbp
+VA-01      30    1.0000    0.0000     0.0000  30 × (5×5×5)
+  [ERROR] py3dbp not installed — run: pip install py3dbp
+  [ERROR] py3dbp not installed — run: pip install py3dbp
+VA-02      30    1.0000    0.0000     0.0000  30 × (2×5×5)
+  [ERROR] py3dbp not installed — run: pip install py3dbp
+  [ERROR] py3dbp not installed — run: pip install py3dbp
+VA-03      30    0.7200    0.0000     0.0000  30 × (5×2×4)
+  [ERROR] py3dbp not installed — run: pip install py3dbp
+  [ERROR] py3dbp not installed — run: pip install py3dbp
+VA-04      30    0.7200    0.0000     0.0000  30 × (3×4×5)
+  [ERROR] py3dbp not installed — run: pip install py3dbp
+  [ERROR] py3dbp not installed — run: pip install py3dbp
+VA-05      30    0.6750    0.0000     0.0000  30 × (3×3×3)
+  [ERROR] py3dbp not installed — run: pip install py3dbp
+  [ERROR] py3dbp not installed — run: pip install py3dbp
+VB-06      28    1.0000    0.0000     0.0000  14 × (5×5×5) then 14 × (2×2×2)
+  [ERROR] py3dbp not installed — run: pip install py3dbp
+  [ERROR] py3dbp not installed — run: pip install py3dbp
+VB-07      28    0.3620    0.0000     0.0000  14 × (2×2×2) then 14 × (5×5×5)
+  [ERROR] py3dbp not installed — run: pip install py3dbp
+  [ERROR] py3dbp not installed — run: pip install py3dbp
+VB-08      30    0.8500    0.0000     0.0000  15 × (5×5×2) then 15 × (5×5×4)
+  [ERROR] py3dbp not installed — run: pip install py3dbp
+  [ERROR] py3dbp not installed — run: pip install py3dbp
+VB-09      30    0.8000    0.0000     0.0000  15 × (5×5×4) then 15 × (5×5×2)
+  [ERROR] py3dbp not installed — run: pip install py3dbp
+  [ERROR] py3dbp not installed — run: pip install py3dbp
+VC-10      27    0.6300    0.0000     0.0000  random seed=276 n=27
+  [ERROR] py3dbp not installed — run: pip install py3dbp
+  [ERROR] py3dbp not installed — run: pip install py3dbp
+VC-11      26    0.5670    0.0000     0.0000  random seed=339 n=26
+  [ERROR] py3dbp not installed — run: pip install py3dbp
+  [ERROR] py3dbp not installed — run: pip install py3dbp
+VC-12      27    0.2150    0.0000     0.0000  random seed=150 n=27
+  [ERROR] py3dbp not installed — run: pip install py3dbp
+  [ERROR] py3dbp not installed — run: pip install py3dbp
+VC-13      26    0.5520    0.0000     0.0000  random seed=334 n=26
+  [ERROR] py3dbp not installed — run: pip install py3dbp
+  [ERROR] py3dbp not installed — run: pip install py3dbp
+VC-14      28    0.2820    0.0000     0.0000  random seed=447 n=28
+  [ERROR] py3dbp not installed — run: pip install py3dbp
+  [ERROR] py3dbp not installed — run: pip install py3dbp
+VC-15      25    0.5760    0.0000     0.0000  random seed=43  n=25
+  [ERROR] py3dbp not installed — run: pip install py3dbp
+  [ERROR] py3dbp not installed — run: pip install py3dbp
+VC-16      29    0.7090    0.0000     0.0000  random seed=161 n=29
+  [ERROR] py3dbp not installed — run: pip install py3dbp
+  [ERROR] py3dbp not installed — run: pip install py3dbp
+VD-17      28    0.7120    0.0000     0.0000  random seed=301 n=28
+  [ERROR] py3dbp not installed — run: pip install py3dbp
+  [ERROR] py3dbp not installed — run: pip install py3dbp
+VD-18      26    0.6480    0.0000     0.0000  random seed=22  n=26
+  [ERROR] py3dbp not installed — run: pip install py3dbp
+  [ERROR] py3dbp not installed — run: pip install py3dbp
+VD-19      30    0.7430    0.0000     0.0000  random seed=376 n=30
+  [ERROR] py3dbp not installed — run: pip install py3dbp
+  [ERROR] py3dbp not installed — run: pip install py3dbp
+VE-20      27    0.7460    0.0000     0.0000  random seed=234 n=27
+  [ERROR] py3dbp not installed — run: pip install py3dbp
+  [ERROR] py3dbp not installed — run: pip install py3dbp
+VE-21      27    0.6730    0.0000     0.0000  random seed=311 n=27
+  [ERROR] py3dbp not installed — run: pip install py3dbp
+  [ERROR] py3dbp not installed — run: pip install py3dbp
+VE-22      30    0.6700    0.0000     0.0000  random seed=461 n=30
+  [ERROR] py3dbp not installed — run: pip install py3dbp
+  [ERROR] py3dbp not installed — run: pip install py3dbp
+VE-23      28    0.2830    0.0000     0.0000  random seed=65  n=28
+  [ERROR] py3dbp not installed — run: pip install py3dbp
+  [ERROR] py3dbp not installed — run: pip install py3dbp
+VF-24      25    0.5230    0.0000     0.0000  random seed=450 n=25
+  [ERROR] py3dbp not installed — run: pip install py3dbp
+  [ERROR] py3dbp not installed — run: pip install py3dbp
+VF-25      28    0.5870    0.0000     0.0000  random seed=28  n=28
+
+------------------------------------------------------------------------
+Results written to : results/baseline_results_v5.txt
+
+SUMMARY
+  Method                  Mean       Std       Min       Max
+  ----------------------------------------------------
+  Greedy                0.6497    0.2051    0.2150    1.0000
+  py3dbp online         0.0000    0.0000    0.0000    0.0000
+  py3dbp offline        0.0000    0.0000    0.0000    0.0000
+
+################################################################
+# 7. Greedy heuristics over the EMS action space -> results/heuristic_comparison.txt
+################################################################
+Loaded 25 test cases from data/v5_test_cases.txt
+Pallet: 10×10×10
+
+Heuristic                      Mean      Std      Min      Max  Description
+-----------------------------------------------------------------------------------------------
+H5  max_support              0.6267   0.2206   0.2150   1.0000  Maximise base support cells
+H9  random(5x avg)           0.6323   0.1609   0.4040   1.0000  Uniform random EMS pick (5-seed average)
+H2  highest_z                0.6465   0.2043   0.2610   1.0000  Worst-fit height — stack high
+H7  last_ems                 0.6465   0.2043   0.2610   1.0000  Pick last EMS (highest z, furthest back)
+H4  min_hm_std               0.6466   0.2301   0.2150   1.0000  Minimise heightmap std (flattest top)
+H8  min_wasted_floor         0.6663   0.2024   0.2150   1.0000  Minimise remaining empty floor cells
+H6  corner_bias              0.6940   0.1751   0.2820   1.0000  Prefer placements nearest corner (0,0)
+H1  lowest_z                 0.6991   0.1820   0.2150   1.0000  Best-fit height — pack low (tiebreak: y, x)
+H3  max_contact              0.7182   0.1403   0.3620   1.0000  Max surface contact with floor/walls
+
+RL agent mean (from batch_results_v5.txt): 0.6195
+
+ID        lowest_z  highest_  max_cont  min_hm_s  max_supp  corner_b  last_ems  min_wast  random(5  RL
+------------------------------------------------------------------------------------------------------------
+VA-01       1.0000    1.0000    1.0000    1.0000    1.0000    1.0000    1.0000    1.0000    1.0000  1.0000
+VA-02       1.0000    1.0000    0.9000    1.0000    1.0000    1.0000    1.0000    1.0000    0.8100  0.8000
+VA-03       0.8000    0.8000    0.7200    0.8000    0.8000    0.8000    0.8000    0.8000    0.6160  0.5200
+VA-04       0.7200    0.7200    0.8400    0.7800    0.7200    0.7200    0.7200    0.7800    0.7680  0.6000
+VA-05       0.7290    0.7290    0.7290    0.7290    0.7290    0.7290    0.7290    0.7290    0.7290  0.7290
+VB-06       1.0000    1.0000    1.0000    1.0000    1.0000    1.0000    1.0000    1.0000    1.0000  1.0000
+VB-07       0.3620    0.6120    0.3620    0.3620    0.3620    0.4870    0.6120    0.3620    0.5120  0.3620
+VB-08       0.8500    0.9500    0.8500    0.8500    0.8500    0.8500    0.9500    0.8500    0.8900  0.9500
+VB-09       0.8000    0.8000    0.8000    0.8000    0.8000    0.8000    0.8000    0.8000    0.8000  0.8000
+VC-10       0.6750    0.3080    0.6300    0.3080    0.3080    0.6750    0.3080    0.6300    0.4752  0.6300
+VC-11       0.7030    0.3060    0.5670    0.7030    0.5670    0.3060    0.3060    0.6790    0.5148  0.3060
+VC-12       0.2150    0.4530    0.6810    0.2150    0.2150    0.6810    0.4530    0.2150    0.5102  0.6810
+VC-13       0.6990    0.6240    0.6240    0.6240    0.8090    0.8090    0.6240    0.7390    0.5230  0.2780
+VC-14       0.7930    0.6370    0.6370    0.7480    0.7030    0.2820    0.6370    0.7030    0.4040  0.2820
+VC-15       0.5760    0.5760    0.6760    0.7510    0.3600    0.6760    0.5760    0.3600    0.4896  0.6760
+VC-16       0.6150    0.5160    0.7490    0.2820    0.6150    0.6150    0.5160    0.6150    0.6208  0.6850
+VD-17       0.6800    0.4880    0.7120    0.7120    0.7120    0.7120    0.4880    0.6800    0.6544  0.7120
+VD-18       0.7770    0.5090    0.7770    0.6480    0.6480    0.6480    0.5090    0.6480    0.5924  0.5090
+VD-19       0.6750    0.6350    0.7430    0.5750    0.5750    0.5750    0.6350    0.6750    0.5932  0.5750
+VE-20       0.4280    0.6360    0.6860    0.6860    0.4280    0.7460    0.6360    0.6860    0.4596  0.6860
+VE-21       0.6730    0.6730    0.6040    0.6730    0.6040    0.6730    0.6730    0.6730    0.5734  0.6040
+VE-22       0.7500    0.2610    0.6700    0.2610    0.2610    0.5500    0.2610    0.2610    0.4644  0.5000
+VE-23       0.4920    0.7360    0.4920    0.2830    0.4920    0.7360    0.7360    0.4920    0.5728  0.4920
+VF-24       0.6930    0.6930    0.8230    0.6930    0.5230    0.6930    0.6930    0.6930    0.5910  0.5230
+VF-25       0.7720    0.5010    0.6830    0.6830    0.5870    0.5870    0.5010    0.5870    0.6432  0.5870
+
+Results written to results/heuristic_comparison.txt
+
+INTERPRETATION
+  All heuristics use the same EMS action space as the RL agent.
+  The only difference is HOW the placement is chosen.
+  H9 (random) is the zero-intelligence baseline — no rule at all.
+  Any heuristic near H9 score is essentially random.
+  Use the heuristic closest to RL mean as the fair greedy baseline.
+
+################################################################
+# 8. LLM baseline (optional — needs ANTHROPIC_API_KEY) -> results/llm_results_v5.txt
+################################################################
+ANTHROPIC_API_KEY not set — skipping LLM baseline.
+
+################################################################
+# DONE — compare these against each other (same config + test cases):
+#   RL policy   : results/batch_results_v5.txt
+#   Baselines   : results/baseline_results_v5.txt
+#   Heuristics  : results/heuristic_comparison.txt
+#   LLM         : results/llm_results_v5.txt (if run)
+################################################################

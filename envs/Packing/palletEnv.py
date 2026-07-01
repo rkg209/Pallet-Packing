@@ -247,7 +247,8 @@ class PalletEnv(gym.Env):
         l, w, h, weight = self.item_window[item_idx]
         # dim  = [w, l, h, weight] if orient == 1 else [l, w, h, weight]
         dim = [l, w, h, weight]
-        self.render_box = [dim[:3], pos]
+        render_dim = [w, l, h] if orient == 1 else [l, w, h]
+        self.render_box = [render_dim, pos]
         return pos, orient, dim, item_idx
 
     # ── Gym interface ─────────────────────────────────────────────────────────
@@ -304,3 +305,4 @@ class PalletEnv(gym.Env):
 
     def seed(self, s=None):
         np.random.seed(s)
+        random.seed(s)

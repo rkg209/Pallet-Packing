@@ -309,6 +309,7 @@ def load_config(config_path):
 
 def main():
     # ── load pallet geometry from config ──────────────────────────
+    assert os.path.exists(CONFIG_FILE), f'Config not found: {CONFIG_FILE}'
     L, W, H, net_margin = load_config(CONFIG_FILE)
 
     # ── parse test cases ──────────────────────────────────────────

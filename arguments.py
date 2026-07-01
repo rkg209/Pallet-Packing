@@ -7,7 +7,7 @@ curr_path = os.path.dirname(os.path.abspath(__file__))
 
 def get_args():
     parser = argparse.ArgumentParser()
-    parser.add_argument('--config', type=str, default='cfg/pallet_config.yaml')
+    parser.add_argument('--config', type=str, default='cfg/config.yaml')
     parser.add_argument('--ckp', type=str, default=None,
                         help='Path to checkpoint for testing')
     parser.add_argument('--no-cuda', action='store_true')

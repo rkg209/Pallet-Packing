@@ -215,7 +215,7 @@ class PalletContainer:
         if new_h == -1:
             return False
 
-        placed = Box(size_x, size_y, h, pos[0], pos[1], pos[2], weight=weight)
+        placed = Box(size_x, size_y, h, pos[0], pos[1], new_h, weight=weight)
         self.boxes.append(placed)
         self.rot_flags.append(rot_flag)
         self._min_box_weight  = min(self._min_box_weight, weight)

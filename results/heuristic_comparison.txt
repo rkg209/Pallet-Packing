@@ -1,6 +1,6 @@
 HEURISTIC COMPARISON RESULTS
 ========================================================================
-Test cases : v5_test_cases.txt
+Test cases : data/v5_test_cases.txt
 Pallet     : 10×10×10
 Action space: EMS candidates (same as RL, capped at 80)
 Physics    : same stability rule (>=50% base support)

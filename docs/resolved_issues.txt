@@ -1,0 +1,219 @@
+================================================================
+RESOLVED ISSUES
+================================================================
+Entries moved here from docs/issues.txt once verified against the
+current codebase and fixed. Each entry keeps the original WHERE/
+WHAT/WHY/FIX/VERIFY writeup plus a RESOLUTION note describing what
+was actually changed and how it was confirmed.
+
+Severity legend: [CRITICAL] silently corrupts physics/results
+                 [HIGH]     wrong behaviour, affects learning quality
+                 [MED]      robustness / reproducibility / usability
+                 [LOW]      cosmetic / hygiene
+
+
+================================================================
+STEP 1  [CRITICAL]  Placed box is stored at the EMS floor z1,
+                    not at the gravity-resolved resting height
+================================================================
+WHERE : envs/Packing/palletContainer.py, place_box(), lines 214 + 218
+WHAT  : check_box() returns `new_h`, the correct resting height
+        (= max heightmap under the item's footprint). That value is
+        used only to test for -1, then THROWN AWAY. The Box is created
+        with pos[2] instead:
+            new_h = self.check_box([size_x, size_y, h], [pos[0], pos[1]])
+            ...
+            placed = Box(size_x, size_y, h, pos[0], pos[1], pos[2], ...)
+        pos[2] is the EMS lower-corner height (z1) coming straight from
+        candidate_from_EMS / compute_ems.
+WHY   : An EMS guarantees heightmap <= z1 over its whole footprint, so
+        the true resting height new_h is <= z1. When the item's actual
+        footprint does not touch a column at exactly z1 (small item in a
+        wide EMS), new_h < z1 and the box is recorded FLOATING above the
+        real surface. Worse, _check_ems() tested stability at the
+        resolved pos_z (max heightmap), but the box is then placed at a
+        DIFFERENT z (z1) -- the validated z and the stored z disagree.
+        Downstream this inflates the heightmap (update_heightmap uses
+        pos_z + size_z), corrupts volume/height-std/CoG metrics, and
+        leaves phantom gaps. This silently distorts every metric the
+        thesis reports.
+RESOLUTION: Confirmed real (place_box literally discarded new_h and used
+        pos[2]). Fixed by constructing the Box with new_h:
+            placed = Box(size_x, size_y, h, pos[0], pos[1], new_h, weight=weight)
+        Verified with a script that places a small box inside a large EMS
+        whose z1 was 2 above the item's true resting height (floor level) —
+        before the fix the box was recorded floating at z=2, after the fix
+        it correctly rests at z=0. Confirmed a full training run
+        (ts_train.py, cfg/config.yaml) still runs end-to-end afterward.
+
+
+================================================================
+STEP 2  [HIGH]  Critic (and Actor padding path) collapse the action
+                mask along the WRONG axis when masking EMS embeddings
+================================================================
+WHERE : model.py
+          - CriticHead.forward, line 314:
+                mask = torch.sum(mask.reshape(B, -1, 2), dim=-1).bool()
+          - ActorHead.forward, line 259 (only when padding_mask=True):
+                mask_for_attn = torch.sum(mask.reshape(B, -1, 2), dim=-1).bool()
+WHAT  : The flat action mask has length k_max*k_placement*2 laid out as
+        [item i][orient o][ems e] with flat index
+            i*(2*k_placement) + o*k_placement + e.
+        ems_emb / placements are indexed PER CANDIDATE
+        (k_max*k_placement), so the per-candidate mask should OR the two
+        orientations of the SAME ems:
+            flat[i*2kp + 0*kp + e]  OR  flat[i*2kp + 1*kp + e]
+        which are k_placement apart. Instead reshape(B,-1,2) pairs
+        ADJACENT flat entries (e, e+1) within one orientation block.
+WHY   : The resulting boolean mask is misaligned with ems_emb. In the
+        critic this mask multiplies ems_emb before sum-pooling
+        (ems_pooled, line 325), so the value function pools the wrong
+        set of candidates on every forward pass. Dimensions still match
+        (k_max*k_placement), so it fails silently -- no crash, just a
+        degraded/biased value baseline.
+RESOLUTION: Confirmed real by constructing a tiny mask where only
+        orient=1 of ems index 1 is valid: the old reduction marked the
+        wrong candidate index, the fixed reduction marks the correct one.
+        Fixed both CriticHead.forward and ActorHead.forward to reshape
+        as (B, k_max, 2, k_placement) and `.any(dim=2)` over the
+        orientation axis, matching ems_emb's (B, k_max*k_placement, ...)
+        layout. Verified with a real tianshou Batch through ShareNet +
+        ActorHead + CriticHead with k_max=1 (degenerate case still
+        works) and confirmed a full training run still runs and losses
+        decrease normally.
+NOTE  : The actor branch was dormant (padding_mask=False in both
+        cfg/config.yaml and cfg/config_v5.yaml) but the critic branch
+        runs ALWAYS, so this affected every training run to date.
+
+
+================================================================
+STEP 3  [MED]  Default --config path does not exist
+================================================================
+WHERE : arguments.py, line 10
+            parser.add_argument('--config', default='cfg/pallet_config.yaml')
+WHAT  : There is no cfg/pallet_config.yaml (only config.yaml and
+        config_v5.yaml). Running any entry point without --config raises
+        FileNotFoundError from OmegaConf.load.
+RESOLUTION: Confirmed (cfg/pallet_config.yaml does not exist). Changed
+        the default to 'cfg/config.yaml'. Verified `arguments.get_args()`
+        now resolves and loads successfully with no --config flag passed.
+
+
+================================================================
+STEP 4  [MED]  Hard-coded checkpoint / config / input paths in scripts
+================================================================
+WHERE : eval/test_single.py (CHECKPOINT, CONFIG_FILE, INPUT_FILE top
+        constants), eval/test_batch.py, eval/baseline.py,
+        eval/baseline_batch.py, eval/compare_heuristics.py,
+        eval/llm_baseline.py (their CONFIGURE blocks).
+WHAT  : CHECKPOINT in eval/test_single.py points at one specific
+        timestamped log dir that may not exist on another machine /
+        after a clean run. These scripts are edit-the-constants rather
+        than CLI-driven.
+RESOLUTION: This edit-the-constants convention is documented and
+        intentional (see CLAUDE.md "Conventions"), so it was kept as-is
+        rather than converted to argparse. What was missing and genuinely
+        fixed: eval/compare_heuristics.py had no existence check at all
+        for CONFIG_FILE/TEST_CASES_FILE (would fail with an opaque
+        OmegaConf/parse error) -- added clear asserts. eval/llm_baseline.py
+        and eval/baseline_batch.py were missing a CONFIG_FILE existence
+        check (only TEST_CASES_FILE was checked) -- added for
+        consistency with eval/test_single.py / eval/test_batch.py, which
+        already asserted on CHECKPOINT/TEST_CASES_FILE. eval/baseline.py
+        already uses argparse (--config/--input) and was already correct.
+        Verified all edited files still `py_compile` cleanly.
+
+
+================================================================
+STEP 5  [MED]  Weightmap input is effectively dead in weight-off configs
+================================================================
+WHERE : envs/Packing/palletContainer.py get_normalised_weightmap()
+        (lines 237-247) + model.py ShareNet.forward (factor scaling,
+        lines 167, 204, 214).
+WHAT  : With max_gross_weight ~ 1e5+ (config.yaml = 99999, config_v5.yaml
+        = ~1e11), mean_density = max_payload/area is huge, so
+        log1p(weightmap/mean_density) ~ 0 for all cells. The weightmap
+        channel feeds the CNN as near-zeros. Additionally ShareNet
+        multiplies the whole obs (including the already-log-normalised
+        weightmap) by factor = 1/max(container_size), scaling it again.
+RESOLUTION: Confirmed both parts. get_normalised_weightmap() genuinely
+        returns values ~0.002 max under cfg/config.yaml even for a heavy
+        (50kg) item -- but this is the intended geometry-only-experiment
+        behaviour when weight constraints are effectively off, not itself
+        a bug to "fix" by changing the normalisation. The real bug was
+        the second half: ShareNet.forward scaled the ENTIRE obs
+        (including the already log1p-normalised weightmap channel) by
+        `factor`, silently compounding two incompatible normalisations.
+        Fixed by scaling only the grid-unit channels (heightmap, item
+        window, EMS candidates) by `factor` and leaving the weightmap
+        channel unscaled after obs2input() splits it out. Verified a
+        forward pass through ShareNet/ActorHead/CriticHead still produces
+        correctly-shaped output after the change.
+
+
+================================================================
+STEP 6  [MED]  Per-episode k_lookahead uses unseeded Python random
+================================================================
+WHERE : envs/Packing/palletEnv.py reset(), line 257
+            self.k_lookahead = random.randint(1, self.k_max)
+        and seed(), line 305 (only np.random.seed is set).
+WHAT  : reset() draws k_lookahead from Python's `random` module, but
+        env.seed() only seeds numpy. The Python RNG is never seeded per
+        env, so lookahead window sizes are not reproducible.
+RESOLUTION: Confirmed real -- with k_max=3, two envs seeded identically
+        produced DIFFERENT k_lookahead sequences before the fix. Fixed
+        by also calling `random.seed(s)` inside `PalletEnv.seed()`.
+        Verified: with the fix, two envs seeded with the same value now
+        produce identical k_lookahead sequences across resets, and a
+        different seed produces a different sequence.
+
+
+================================================================
+STEP 7  [LOW]  render_box stores unrotated dimensions
+================================================================
+WHERE : envs/Packing/palletEnv.py _idx_to_pos(), lines 248-250
+WHAT  : Placement rotation IS applied correctly inside
+        PalletContainer.place_box (size_x,size_y = (w,l) if rot_flag),
+        so the physics is fine. BUT render_box = [dim[:3], pos] uses the
+        unrotated [l, w, h]. Only the RENDER footprint is wrong for
+        rotated items.
+RESOLUTION: Confirmed. Fixed by computing a separate rotated footprint
+        for rendering only, leaving the physics `dim` passed to
+        place_box untouched (unrotated, as required):
+            render_dim = [w, l, h] if orient == 1 else [l, w, h]
+            self.render_box = [render_dim, pos]
+
+
+================================================================
+STEP 8  [LOW]  requirements.txt is incomplete  -- RESOLVED (declutter pass)
+================================================================
+WHERE : requirements.txt
+STATUS: Already resolved prior to this pass. requirements.txt lists
+        torch, Pillow, imageio, python-dotenv, py3dbp, anthropic, and a
+        comment warning against `pip install tianshou`. Confirmed still
+        correct; no further action needed.
+
+
+================================================================
+STEP 9  [LOW]  Minor robustness / hygiene
+================================================================
+WHAT  : (a) is_stable() constructs ConvexHull + matplotlib Path per
+        candidate per step -- a hot path with k_placement=80.
+        (b) tools.set_seed / env.seed: torch and Python `random` not
+        seeded inside SubprocVectorEnv subprocesses.
+        (c) compute_ems uses a sentinel border value of 10000
+        (ems.py line 13); if max_H ever approaches that, corner
+        detection breaks.
+        (d) .DS_Store files reappearing under tracked directories.
+RESOLUTION: (a) Left as-is -- a performance note, not a correctness bug;
+        changing the hull test risks behavioural regressions for no
+        reported problem. (b) Superseded by STEP 6's fix (env.seed() now
+        seeds Python `random`; set_seed() in tools.py already seeds
+        torch/random/numpy for the main process). (c) Fixed: added an
+        assert in envs/Packing/ems.py compute_ems() that raises a clear
+        error if container_h ever gets within range of the 10000
+        sentinel, instead of silently breaking corner detection.
+        Confirmed both configs use max_H=10, well clear of the guard.
+        (d) Checked: no stray .DS_Store files found outside gopt_env/,
+        and .gitignore already covers `.DS_Store`, `gopt_env/`, `/logs/`,
+        `/output/` -- nothing further to do.

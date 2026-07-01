@@ -28,8 +28,28 @@ from envs.Packing.ems import compute_ems
 CONFIG_FILE     = 'cfg/config_v5.yaml'
 TEST_CASES_FILE = 'data/v5_test_cases.txt'
 RESULTS_FILE    = 'results/heuristic_comparison.txt'
+RL_RESULTS_FILE = 'results/batch_results_v5.txt'   # from eval/test_batch.py
 RANDOM_SEEDS    = [0, 1, 2, 3, 4]   # for random heuristic averaging
 # ═══════════════════════════════════════════════════════════════════
+
+
+def load_rl_results(path):
+    """Parse per-case ratio + the reported mean out of test_batch.py's output."""
+    per_case, mean = {}, None
+    if not os.path.exists(path):
+        return per_case, mean
+    with open(path) as f:
+        for line in f:
+            if line.strip().startswith('Mean volume ratio'):
+                mean = float(line.split(':')[1].strip())
+                continue
+            parts = line.split()
+            if len(parts) >= 3 and parts[0][:1].isalpha() and '-' in parts[0]:
+                try:
+                    per_case[parts[0]] = float(parts[2])
+                except ValueError:
+                    pass
+    return per_case, mean
 
 
 # ── Physics engine (same as baseline_batch.py) ────────────────────
@@ -267,6 +287,9 @@ def parse_test_cases(path):
 # ── Main ─────────────────────────────────────────────────────────
 
 def main():
+    assert os.path.exists(CONFIG_FILE), f'Config not found: {CONFIG_FILE}'
+    assert os.path.exists(TEST_CASES_FILE), f'Test cases file not found: {TEST_CASES_FILE}'
+
     cfg = OmegaConf.load(CONFIG_FILE)
     L   = int(cfg.env.pallet_size[0])
     W   = int(cfg.env.pallet_size[1])
@@ -340,8 +363,14 @@ def main():
               f'{min(scores):>7.4f}  {max(scores):>7.4f}  '
               f'{desc_map.get(name,"")}')
 
+    rl, rl_mean = load_rl_results(RL_RESULTS_FILE)
+
     print()
-    print('RL agent mean (from batch_results_v5.txt): 0.6195')
+    if rl_mean is not None:
+        print(f'RL agent mean (from {RL_RESULTS_FILE}): {rl_mean:.4f}')
+    else:
+        print(f'RL agent results not found at {RL_RESULTS_FILE} '
+              f'— run eval/test_batch.py with the same config/test cases first.')
 
     # ── per-case breakdown ────────────────────────────────────────
     print()
@@ -352,21 +381,12 @@ def main():
     print('  RL')
     print('-' * (12 + 10 * len(heuristics) + 6))
 
-    rl = {
-        'VA-01':1.000,'VA-02':0.800,'VA-03':0.520,'VA-04':0.600,'VA-05':0.729,
-        'VB-06':1.000,'VB-07':0.362,'VB-08':0.950,'VB-09':0.800,
-        'VC-10':0.630,'VC-11':0.306,'VC-12':0.681,'VC-13':0.278,'VC-14':0.282,
-        'VC-15':0.676,'VC-16':0.685,
-        'VD-17':0.712,'VD-18':0.509,'VD-19':0.575,
-        'VE-20':0.686,'VE-21':0.604,'VE-22':0.500,'VE-23':0.492,
-        'VF-24':0.523,'VF-25':0.587,
-    }
-
     for i, (cid, desc, _) in enumerate(cases):
         print(f'{cid:<8}', end='')
         for name, _, _ in heuristics:
             print(f'  {all_scores[name][i]:>8.4f}', end='')
-        print(f'  {rl.get(cid,0):.4f}')
+        rl_val = rl.get(cid)
+        print(f'  {rl_val:.4f}' if rl_val is not None else '     N/A')
 
     # ── write file ────────────────────────────────────────────────
     with open(RESULTS_FILE, 'w') as f:
@@ -384,7 +404,8 @@ def main():
         for name, scores in sorted_h:
             f.write(f'{name:<26}  {np.mean(scores):>7.4f}  {np.std(scores):>7.4f}  '
                     f'{min(scores):>7.4f}  {max(scores):>7.4f}\n')
-        f.write(f'\n  RL agent mean: 0.6195\n')
+        if rl_mean is not None:
+            f.write(f'\n  RL agent mean: {rl_mean:.4f}\n')
 
     print()
     print(f'Results written to {RESULTS_FILE}')

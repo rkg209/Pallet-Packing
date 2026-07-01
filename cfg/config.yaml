@@ -36,7 +36,7 @@ train:
   clip_param: 0.3
   num_processes: 1
   num_steps: 5
-  epoch: 25
+  epoch: 20
   last_epoch: 50
   batch_size: 64
   step_per_epoch: 2000

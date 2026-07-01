@@ -318,6 +318,7 @@ def main():
     print(len(api_key), "characters long")
     client = anthropic.Anthropic(api_key=api_key)
 
+    assert os.path.exists(CONFIG_FILE), f'Config not found: {CONFIG_FILE}'
     L, W, H, net_margin = load_config(CONFIG_FILE)
 
     assert os.path.exists(TEST_CASES_FILE), \

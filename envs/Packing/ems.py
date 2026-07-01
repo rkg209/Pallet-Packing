@@ -165,6 +165,13 @@ def compute_ems(
         id_map: np.ndarray = None
     ) -> list:
     container_h = int(container_h)
+    # compute_corners() pads the heightmap border with a sentinel of 10000 to
+    # detect corners; container_h must stay well below that or border cells
+    # become indistinguishable from real height differences.
+    assert container_h < 10000, (
+        f'container_h={container_h} too close to the border sentinel (10000) '
+        'used in compute_corners(); corner detection would break'
+    )
     empty_max_spaces = []
     
     if id_map is not None:

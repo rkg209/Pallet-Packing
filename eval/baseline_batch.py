@@ -12,9 +12,9 @@ Output: a plain-text results file you can hand directly to Claude for
 report analysis alongside the RL test_batch.py results.
 """
 
-import argparse
 import os
 import sys
+
 import numpy as np
 
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))  # repo root
@@ -37,6 +37,8 @@ RESULTS_FILE    = 'results/baseline_results_v3.txt' # output file
 # ══════════════════════════════════════════════════════════════════
 
 class PhysicsEngine:
+    """Heightmap-based physics engine, identical to eval/baseline.py's PhysicsEngine."""
+
     def __init__(self, L, W, H, net_margin=0):
         self.L         = L
         self.W         = W
@@ -131,6 +133,7 @@ def greedy(items, L, W, H, net_margin=0):
 
 
 def py3dbp_online(items, L, W, H, net_margin=0):
+    """Extreme-point online packer via py3dbp; see eval/baseline.py for the full writeup."""
     try:
         from py3dbp import Item
         from py3dbp.auxiliary_methods import intersect
@@ -190,6 +193,7 @@ def py3dbp_online(items, L, W, H, net_margin=0):
 # ══════════════════════════════════════════════════════════════════
 
 def py3dbp_offline(items, L, W, H, net_margin=0):
+    """Global-solver oracle via py3dbp; see eval/baseline.py for the full writeup."""
     try:
         from py3dbp import Packer, Bin, Item
         from py3dbp.constants import RotationType
@@ -229,8 +233,8 @@ def py3dbp_offline(items, L, W, H, net_margin=0):
         orig = items[idx]
         l, w = int(orig[0]), int(orig[1])
         h    = int(orig[2])
+        # z from py3dbp is discarded — pz_check below re-resolves it from our heightmap
         px = int(float(it.position[0])) + m
-        pz = int(float(it.position[1]))
         py = int(float(it.position[2])) + m
         d  = it.get_dimension()
         sx = int(float(d[0]))
@@ -296,6 +300,7 @@ def parse_test_cases(path):
 
 
 def load_config(config_path):
+    """Extract pallet dims and net margin from a config YAML."""
     cfg        = OmegaConf.load(config_path)
     L, W       = int(cfg.env.pallet_size[0]), int(cfg.env.pallet_size[1])
     H          = int(cfg.env.max_H)

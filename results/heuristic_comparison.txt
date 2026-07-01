@@ -19,4 +19,4 @@ H6  corner_bias              0.6940   0.1751   0.2820   1.0000
 H1  lowest_z                 0.6991   0.1820   0.2150   1.0000
 H3  max_contact              0.7182   0.1403   0.3620   1.0000
 
-  RL agent mean: 0.6195
+  RL agent mean: 0.6403

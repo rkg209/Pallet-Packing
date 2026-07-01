@@ -7,25 +7,25 @@ Records every step in detail and saves PNGs + GIF of the sequence.
 Input items are read from INPUT_FILE (one item per line: l w h weight).
 """
 
+import importlib
 import os
 import sys
 import time
 import warnings
 warnings.filterwarnings('ignore')
 
+import gymnasium as gym
 import numpy as np
 import torch
-import gymnasium as gym
 import vtk
-import importlib
 
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))  # repo root
 
+import arguments as arguments_module
+from masked_ppo import MaskedPPOPolicy
 from tianshou.data import Batch
 from tianshou.utils.net.common import ActorCritic
-from tools import registration_envs, set_seed, CategoricalMasked
-from masked_ppo import MaskedPPOPolicy
-import arguments as arguments_module
+from tools import CategoricalMasked, registration_envs, set_seed
 from ts_train import build_net
 
 
@@ -270,17 +270,14 @@ def main():
     print()
 
     # ── VTK setup ─────────────────────────────────────────────────
-    vtk_ok = False
-    try:
-        import vtk
-        vtk_ok   = True
-        colors   = vtk.vtkNamedColors()
-        renderer, vtk_window, interactor = build_vtk_scene(
-            pallet_size, max_H, net_margin, LIVE_RENDER
-        )
-        print('VTK renderer ready.')
-    except ImportError:
-        print('VTK not available — skipping render/screenshots.')
+    # vtk is imported unconditionally at module level, so it's always
+    # available here — vtk_ok just names the state for the render block below.
+    vtk_ok   = True
+    colors   = vtk.vtkNamedColors()
+    renderer, vtk_window, interactor = build_vtk_scene(
+        pallet_size, max_H, net_margin, LIVE_RENDER
+    )
+    print('VTK renderer ready.')
     print()
 
     # ── Episode ───────────────────────────────────────────────────
@@ -426,7 +423,7 @@ def main():
                 f.write(f'  {i+1:>2}: l={it[0]:.0f}  w={it[1]:.0f}  '
                         f'h={it[2]:.0f}  weight={it[3]:.1f} kg\n')
         else:
-            f.write(f'\nINPUT ITEMS  : random (WeightedBoxCreator)\n')
+            f.write('\nINPUT ITEMS  : random (WeightedBoxCreator)\n')
 
         f.write('\n\nSTEP-BY-STEP\n')
         f.write('=' * 72 + '\n')
@@ -435,7 +432,8 @@ def main():
             f.write(f'\n--- Step {s["step"]} ---\n')
             f.write(f'  Input item (from window)   : {s["item_raw"]}\n')
             f.write(f'  Placed dimensions          : {s["item_placed"]}\n')
-            f.write(f'  Orientation                : {"90 deg" if s["orientation"] else "0 deg (no rotation)"}\n')
+            orientation_str = '90 deg' if s['orientation'] else '0 deg (no rotation)'
+            f.write(f'  Orientation                : {orientation_str}\n')
             f.write(f'  Position (x, y, z)         : ({s["pos_x"]}, {s["pos_y"]}, {s["pos_z"]})\n')
             f.write(f'  Action index               : {s["action"]}\n')
             f.write(f'  Item slot index            : {s["item_idx"]}\n')
@@ -449,17 +447,17 @@ def main():
             f.write(f'  Items placed so far        : {s["items_placed"]}\n')
             f.write(f'  Item window at this step   : {s["item_window"]}\n')
             f.write(f'  Valid actions              : {s["mask_valid_count"]} / {s["mask_total"]}\n')
-            f.write(f'\n  Heightmap before placement (y descending, each cell = height):\n')
+            f.write('\n  Heightmap before placement (y descending, each cell = height):\n')
             hm = np.array(s['heightmap_before'])
             for y in range(pallet_size[1]-1, -1, -1):
                 row = '    ' + ' '.join(f'{hm[x,y]:3d}' for x in range(pallet_size[0]))
                 f.write(row + '\n')
-            f.write(f'\n  Weightmap before placement (kg per cell):\n')
+            f.write('\n  Weightmap before placement (kg per cell):\n')
             wm = np.array(s['weightmap_before'])
             for y in range(pallet_size[1]-1, -1, -1):
                 row = '    ' + ' '.join(f'{wm[x,y]:6.2f}' for x in range(pallet_size[0]))
                 f.write(row + '\n')
-            f.write(f'\n  Observation vector (first 30 values):\n')
+            f.write('\n  Observation vector (first 30 values):\n')
             f.write(f'    {[round(v,3) for v in s["obs_flat"][:30]]} ...\n')
 
         f.write('\n\n' + '=' * 72 + '\n')
@@ -475,20 +473,20 @@ def main():
             row = '  ' + ' '.join(f'{wmap[x,y]:6.2f}' for x in range(pallet_size[0]))
             f.write(row + '\n')
 
-        f.write(f'\nCentre of gravity\n')
+        f.write('\nCentre of gravity\n')
         f.write(f'  CoG    : ({cog_x:.3f}, {cog_y:.3f})\n')
         f.write(f'  Centre : ({pallet_size[0]/2:.1f}, {pallet_size[1]/2:.1f})\n')
         f.write(f'  Offset : {info["cog_offset"]:.4f} (normalised)\n')
 
-        f.write(f'\nPlaced boxes\n')
+        f.write('\nPlaced boxes\n')
         f.write(f'  {"#":>3}  {"sx":>4} {"sy":>4} {"sz":>4}  '
                 f'{"px":>4} {"py":>4} {"pz":>4}  {"weight (kg)":>11}\n')
-        f.write(f'  ' + '-'*52 + '\n')
+        f.write('  ' + '-'*52 + '\n')
         for i, b in enumerate(container.boxes):
             f.write(f'  {i+1:>3}  {b.size_x:>4} {b.size_y:>4} {b.size_z:>4}  '
                     f'{b.pos_x:>4} {b.pos_y:>4} {b.pos_z:>4}  {b.weight:>11.3f}\n')
 
-        f.write(f'\nEpisode summary\n')
+        f.write('\nEpisode summary\n')
         f.write(f'  Items packed   : {info["counter"]}\n')
         f.write(f'  Volume ratio   : {info["ratio"]:.4f}\n')
         f.write(f'  Weight ratio   : {info["weight_ratio"]:.4f}\n')

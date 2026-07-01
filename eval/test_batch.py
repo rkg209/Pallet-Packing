@@ -18,25 +18,24 @@ Output: a plain-text results file you can hand directly to Claude for
 report analysis.
 """
 
+import importlib
 import os
 import sys
-import importlib
 import warnings
 warnings.filterwarnings('ignore')
 
+import gymnasium as gym
 import numpy as np
 import torch
 
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))  # repo root
 
+import arguments as arguments_module
+from masked_ppo import MaskedPPOPolicy
 from tianshou.data import Batch
 from tianshou.utils.net.common import ActorCritic
-from tools import registration_envs, set_seed, CategoricalMasked
-from masked_ppo import MaskedPPOPolicy
-import arguments as arguments_module
+from tools import CategoricalMasked, registration_envs, set_seed
 from ts_train import build_net
-
-import gymnasium as gym
 
 # ═══════════════════════════════════════════════════════════════════
 # CONFIGURE HERE

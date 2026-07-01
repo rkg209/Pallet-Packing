@@ -61,7 +61,7 @@ train:
   clip_param: 0.3
   num_processes: 1          # single process — stable on M4 Mac
   num_steps: 5
-  epoch: 10                # more epochs — random mode needs longer training
+  epoch: 5                # more epochs — random mode needs longer training
   last_epoch: 20
   batch_size: 64
   step_per_epoch: 2000

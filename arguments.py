@@ -1,11 +1,13 @@
-import os
 import argparse
-from omegaconf import OmegaConf
+import os
+
+from omegaconf import DictConfig, OmegaConf
 
 curr_path = os.path.dirname(os.path.abspath(__file__))
 
 
-def get_args():
+def get_args() -> DictConfig:
+    """Parse CLI args, load the YAML config, and expand box_size_set from it."""
     parser = argparse.ArgumentParser()
     parser.add_argument('--config', type=str, default='cfg/config.yaml')
     parser.add_argument('--ckp', type=str, default=None,
@@ -50,7 +52,7 @@ def get_args():
         print(f'  footprint range: {foot_min} to {foot_max}')
         print(f'  height range:    {h_min} to {h_max}')
         print(f'  item set size:   {len(box_size_set)}')
-        
+
     print(f'  k_max (lookahead): {k_max}')
 
     cfg.cuda = not args.no_cuda

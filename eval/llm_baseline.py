@@ -23,8 +23,8 @@ import os
 import sys
 import time
 
-import numpy as np
 from dotenv import load_dotenv
+import numpy as np
 
 load_dotenv()
 
@@ -52,6 +52,8 @@ MAX_RETRIES     = 3                       # retries per LLM call on parse error
 # ── Physics engine  (identical to batch_baseline.py) ──────────────────────────
 
 class PhysicsEngine:
+    """Heightmap-based physics engine, identical to eval/baseline.py's PhysicsEngine."""
+
     def __init__(self, L, W, H, net_margin=0):
         self.L          = L
         self.W          = W
@@ -220,6 +222,7 @@ If no placement is acceptable reply with:
 # ── Single episode ─────────────────────────────────────────────────────────────
 
 def llm_pack(client, items, L, W, H, net_margin, verbose=False):
+    """Pack items in order, asking the LLM to choose a placement at each step."""
     engine  = PhysicsEngine(L, W, H, net_margin)
     n_items = len(items)
 
@@ -253,6 +256,7 @@ def llm_pack(client, items, L, W, H, net_margin, verbose=False):
 # ── Test-case parser (identical to batch_baseline.py) ─────────────────────────
 
 def parse_test_cases(path):
+    """Parse a multi-case test file into a list of (case_id, desc, items) tuples."""
     cases = []
     current_id    = None
     current_items = []
@@ -298,6 +302,7 @@ def parse_test_cases(path):
 
 
 def load_config(config_path):
+    """Extract pallet dims and net margin from a config YAML."""
     cfg        = OmegaConf.load(config_path)
     L, W       = int(cfg.env.pallet_size[0]), int(cfg.env.pallet_size[1])
     H          = int(cfg.env.max_H)
@@ -314,8 +319,7 @@ def main():
         sys.exit(1)
 
     import anthropic
-    print("API Key loaded:", api_key[:10] + "...")
-    print(len(api_key), "characters long")
+    print(f'API key loaded: {api_key[:10]}... ({len(api_key)} characters)')
     client = anthropic.Anthropic(api_key=api_key)
 
     assert os.path.exists(CONFIG_FILE), f'Config not found: {CONFIG_FILE}'

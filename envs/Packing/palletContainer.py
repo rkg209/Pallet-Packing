@@ -15,41 +15,36 @@ Responsibilities:
 """
 
 import copy
-import numpy as np
-from scipy.spatial import ConvexHull
-from matplotlib.path import Path
+from typing import List
 
-from .ems import compute_ems
+import numpy as np
+from matplotlib.path import Path
+from scipy.spatial import ConvexHull
+
 from .box import Box
+from .ems import compute_ems
 
 
 class PalletContainer:
-    """
-    Parameters
-    ----------
-    pallet_size : list [L, W]
-    max_H : int
-    pallet_tare : float          weight of empty pallet (kg)
-    max_gross_weight : float     maximum total weight including tare (kg)
-    net_margin : int or float    exclusion zone at pallet rim
-    net_margin_type : str        'absolute' (grid units) or 'percentage'
-    rotation : bool              allow 90° rotation of items
-    enforce_heavy_bottom : bool
+    """Pallet physics: heightmap/weightmap state, EMS candidates, stability.
+
+    enforce_heavy_bottom:
         True  — items heavier than their support are masked out (hard constraint)
         False — weight ordering handled only as a soft reward penalty
+    net_margin_type: 'absolute' (grid units) or 'percentage' of min(L, W).
     """
 
     def __init__(
         self,
-        pallet_size,
-        max_H,
-        pallet_tare=120.0,
-        max_gross_weight=6804.0,
-        net_margin=3,
-        net_margin_type='absolute',
-        rotation=True,
-        enforce_heavy_bottom=False,
-    ):
+        pallet_size: List[int],
+        max_H: int,
+        pallet_tare: float = 120.0,
+        max_gross_weight: float = 6804.0,
+        net_margin: float = 3,
+        net_margin_type: str = 'absolute',
+        rotation: bool = True,
+        enforce_heavy_bottom: bool = False,
+    ) -> None:
         L, W = int(pallet_size[0]), int(pallet_size[1])
 
         self.pallet_L         = L
@@ -133,10 +128,9 @@ class PalletContainer:
         # fast path: >=50% supported
         if len(points) == 0:
             return False
-        
+
         if len(points) >= dimension[0] * dimension[1] * 0.5:
             return True
-        
 
         center = ((x1 + x2) / 2.0, (y1 + y2) / 2.0)
 
@@ -195,14 +189,7 @@ class PalletContainer:
     # ── Placement ─────────────────────────────────────────────────────────
 
     def place_box(self, box_size, pos, rot_flag):
-        """
-        Place item on the pallet.
-
-        Parameters
-        ----------
-        box_size : tuple (l, w, h, weight)
-        pos      : list  [x, y, z]
-        rot_flag : int   0 = no rotation, 1 = 90° rotation
+        """Place a (l, w, h, weight) item at pos=[x, y, z] with rot_flag (0/1 = 90 deg).
 
         Returns True on success, False if placement is invalid.
         """
@@ -249,18 +236,9 @@ class PalletContainer:
     # ── EMS Candidate Generation ──────────────────────────────────────────
 
     def candidate_from_EMS(self, next_box, max_n):
-        """
-        Generate feasible EMS candidates respecting net margin.
+        """Generate up to max_n feasible EMS candidates for next_box=(l, w, h, weight).
 
-        Parameters
-        ----------
-        next_box : tuple (l, w, h, weight)
-        max_n    : int   maximum candidates to return
-
-        Returns
-        -------
-        candidates : np.ndarray (N, 6)
-        mask       : np.ndarray (2, max_n)  orient × ems_idx
+        Returns (candidates: np.ndarray (N, 6), mask: np.ndarray (2, max_n) of orient x ems_idx).
         """
         l, w, h     = next_box[0], next_box[1], next_box[2]
         item_weight = next_box[3] if len(next_box) == 4 else 0.0

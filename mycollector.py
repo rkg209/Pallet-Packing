@@ -1,19 +1,18 @@
 import time
 import warnings
-from typing import Any, Callable, Dict, List, Optional, Union
+from typing import Any, Callable, Dict, Optional, Union
 
 import gymnasium as gym
 import numpy as np
 import torch
 
-from tianshou.data import Batch, ReplayBuffer, VectorReplayBuffer, to_numpy, Collector
+from tianshou.data import Batch, Collector, ReplayBuffer, to_numpy
 from tianshou.env import BaseVectorEnv
 from tianshou.policy import BasePolicy
 
 
 class PackCollector(Collector):
-    """
-    Tianshou Collector extended for pallet packing.
+    """Tianshou Collector extended for pallet packing.
 
     Tracks standard RL metrics plus pallet-specific episode metrics:
     ratio, counter, weight_ratio, cog_offset, height_std, net_stable.
@@ -44,7 +43,7 @@ class PackCollector(Collector):
 
         if n_step is not None:
             assert n_episode is None, \
-                f'Only one of n_step or n_episode is allowed, got both.'
+                'Only one of n_step or n_episode is allowed, got both.'
             assert n_step > 0
             if n_step % self.env_num != 0:
                 warnings.warn(
@@ -84,7 +83,7 @@ class PackCollector(Collector):
                 if no_grad:
                     with torch.no_grad():
                         result = self.policy(self.data, last_state)
-                else:                    
+                else:
                     result = self.policy(self.data, last_state)
                 policy = result.get('policy', Batch())
                 state  = result.get('state', None)

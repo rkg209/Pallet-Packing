@@ -21,14 +21,15 @@ k_lookahead is sampled uniformly from [1, k_max] each episode so the
 policy learns to handle all window sizes during training.
 """
 
-from typing import Optional
 import random
-import numpy as np
+from typing import Optional
+
 import gymnasium as gym
+import numpy as np
 from gymnasium import spaces
 
 from .palletContainer import PalletContainer
-from .palletCreator import WeightedBoxCreator, FixedBoxCreator
+from .palletCreator import FixedBoxCreator, WeightedBoxCreator
 
 try:
     from render import VTKRender
@@ -37,6 +38,7 @@ except ImportError:
 
 
 class PalletEnv(gym.Env):
+    """Gym env (id 'PalletPack-v1') wrapping PalletContainer with a k-lookahead item window."""
 
     def __init__(
         self,
@@ -245,7 +247,8 @@ class PalletEnv(gym.Env):
 
         pos  = [int(self.candidates[item_idx, ems_idx, c]) for c in range(3)]
         l, w, h, weight = self.item_window[item_idx]
-        # dim  = [w, l, h, weight] if orient == 1 else [l, w, h, weight]
+        # dim stays unrotated: PalletContainer.place_box swaps to (w, l) itself
+        # when rot_flag is set — rotating here too would rotate twice.
         dim = [l, w, h, weight]
         render_dim = [w, l, h] if orient == 1 else [l, w, h]
         self.render_box = [render_dim, pos]

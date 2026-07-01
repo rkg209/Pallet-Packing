@@ -8,19 +8,20 @@ import torch
 from tianshou.utils.net.common import ActorCritic
 
 import arguments
-from tools import registration_envs, set_seed, CategoricalMasked
-from mycollector import PackCollector
 from masked_ppo import MaskedPPOPolicy
-from ts_train import make_envs, build_net
+from mycollector import PackCollector
+from tools import CategoricalMasked, registration_envs, set_seed
+from ts_train import build_net, make_envs
 
 
 def test(args):
+    """Load a checkpoint and evaluate it over args.test_episode episodes."""
     device = torch.device('cuda', args.device) \
         if args.cuda and torch.cuda.is_available() else torch.device('cpu')
 
     set_seed(args.seed, args.cuda, args.cuda_deterministic)
 
-    _, test_envs = make_envs(args, test_shuffle=True) 
+    _, test_envs = make_envs(args, test_shuffle=True)
 
     actor, critic = build_net(args, device)
     optim = torch.optim.Adam(

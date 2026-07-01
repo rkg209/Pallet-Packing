@@ -11,10 +11,10 @@ from tianshou.utils.net.common import ActorCritic
 
 
 class MaskedPPOPolicy(PPOPolicy):
-    """
-    PPO policy with action masking support.
-    Passes the binary mask from the observation to the masked
-    categorical distribution so invalid actions get zero probability.
+    """PPO policy with action masking support.
+
+    Passes the binary mask from the observation to the masked categorical
+    distribution so invalid actions get zero probability.
     """
 
     def __init__(

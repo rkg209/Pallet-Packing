@@ -6,7 +6,8 @@ import torch
 from gymnasium.envs.registration import register
 
 
-def registration_envs():
+def registration_envs() -> None:
+    """Register the pallet-packing gym environment under id 'PalletPack-v1'."""
     register(
         id='PalletPack-v1',
         entry_point='envs.Packing:PalletEnv',
@@ -28,15 +29,15 @@ def set_seed(seed: int, cuda: bool = False, cuda_deterministic: bool = False):
 
 
 class CategoricalMasked(torch.distributions.Categorical):
-    """
-    Categorical distribution with action masking.
-    Invalid actions (mask=0) have their logits set to -1e18
-    so they receive near-zero probability after softmax.
+    """Categorical distribution with action masking.
+
+    Invalid actions (mask=0) have their logits set to -1e18 so they receive
+    near-zero probability after softmax.
     """
 
-    def __init__(self, probs=None, logits=None, validate_args=None, masks=[]):
+    def __init__(self, probs=None, logits=None, validate_args=None, masks=None):
         self.device = logits.device
-        self.masks  = masks
+        self.masks  = masks if masks is not None else []
         if len(self.masks) == 0:
             super().__init__(probs, logits, validate_args)
         else:
@@ -48,6 +49,7 @@ class CategoricalMasked(torch.distributions.Categorical):
             super().__init__(probs, logits, validate_args)
 
     def entropy(self):
+        """Zero out entropy contributions from masked-out actions."""
         if len(self.masks) == 0:
             return super().entropy()
         p_log_p = torch.where(

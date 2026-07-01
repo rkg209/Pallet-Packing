@@ -16,13 +16,14 @@ Output printed to terminal + written to results/heuristic_comparison.txt
 
 import copy
 import os
-import sys
-import numpy as np
 import random
+import sys
+
+import numpy as np
 
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))  # repo root
-from omegaconf import OmegaConf
 from envs.Packing.ems import compute_ems
+from omegaconf import OmegaConf
 
 # ═══════════════════════════════════════════════════════════════════
 CONFIG_FILE     = 'cfg/config_v5.yaml'
@@ -55,30 +56,44 @@ def load_rl_results(path):
 # ── Physics engine (same as baseline_batch.py) ────────────────────
 
 class PhysicsEngine:
+    """Heightmap-based physics engine, identical to eval/baseline.py's PhysicsEngine."""
+
     def __init__(self, L, W, H, m=0):
-        self.L=L; self.W=W; self.H=H; self.m=m
-        self.heightmap = np.zeros((L, W), dtype=np.int32)
+        self.L          = L
+        self.W          = W
+        self.H          = H
+        self.m          = m
+        self.heightmap  = np.zeros((L, W), dtype=np.int32)
         self.packed_vol = 0
 
     def is_stable(self, sx, sy, px, py, pz):
-        if pz == 0: return True
-        sup = sum(1 for x in range(px, px+sx)
-                    for y in range(py, py+sy)
-                    if self.heightmap[x][y] == pz)
+        if pz == 0:
+            return True
+        sup = sum(
+            1
+            for x in range(px, px + sx)
+            for y in range(py, py + sy)
+            if self.heightmap[x][y] == pz
+        )
         return sup >= sx * sy * 0.5
 
     def check(self, sx, sy, sz, px, py):
         m = self.m
-        if px < m or py < m: return -1
-        if px+sx > self.L-m or py+sy > self.W-m: return -1
+        if px < m or py < m:
+            return -1
+        if px + sx > self.L - m or py + sy > self.W - m:
+            return -1
         pz = int(self.heightmap[px:px+sx, py:py+sy].max())
-        if pz+sz > self.H: return -1
-        if not self.is_stable(sx, sy, px, py, pz): return -1
+        if pz + sz > self.H:
+            return -1
+        if not self.is_stable(sx, sy, px, py, pz):
+            return -1
         return pz
 
     def place(self, sx, sy, sz, px, py, pz):
         self.heightmap[px:px+sx, py:py+sy] = np.maximum(
-            self.heightmap[px:px+sx, py:py+sy], pz+sz)
+            self.heightmap[px:px+sx, py:py+sy], pz + sz
+        )
         self.packed_vol += sx * sy * sz
 
     def volume_ratio(self):
@@ -88,25 +103,34 @@ class PhysicsEngine:
 # ── EMS candidate generator (identical to RL env) ─────────────────
 
 def get_placements(engine, l, w, h, k=80):
+    """Feasible (sx, sy, px, py, pz) placements for item (l, w, h), capped at k EMS candidates."""
     m = engine.m
     all_ems = compute_ems(copy.deepcopy(engine.heightmap), container_h=engine.H)
     adj, seen = [], set()
-    for x1,y1,z1,x2,y2,z2 in all_ems:
-        ax1=max(x1,m); ay1=max(y1,m)
-        ax2=min(x2,engine.L-m); ay2=min(y2,engine.W-m)
-        if ax2<=ax1 or ay2<=ay1: continue
-        key=(ax1,ay1,z1,ax2,ay2,z2)
+    for x1, y1, z1, x2, y2, z2 in all_ems:
+        ax1 = max(x1, m)
+        ay1 = max(y1, m)
+        ax2 = min(x2, engine.L - m)
+        ay2 = min(y2, engine.W - m)
+        if ax2 <= ax1 or ay2 <= ay1:
+            continue
+        key = (ax1, ay1, z1, ax2, ay2, z2)
         if key not in seen:
-            seen.add(key); adj.append([ax1,ay1,z1,ax2,ay2,z2])
+            seen.add(key)
+            adj.append([ax1, ay1, z1, ax2, ay2, z2])
     adj.sort(key=lambda e: (e[2], e[1], e[0]))
-    if len(adj) > k: adj = adj[:k]
+    if len(adj) > k:
+        adj = adj[:k]
+
     valid = []
     for orient in range(2):
-        sx, sy = (l, w) if orient==0 else (w, l)
+        sx, sy = (l, w) if orient == 0 else (w, l)
         for ems in adj:
             ex1, ey1 = int(ems[0]), int(ems[1])
-            if ems[3]-ems[0]<sx or ems[4]-ems[1]<sy: continue
-            if ems[5]-ems[2]<h: continue
+            if ems[3] - ems[0] < sx or ems[4] - ems[1] < sy:
+                continue
+            if ems[5] - ems[2] < h:
+                continue
             pz = engine.check(sx, sy, h, ex1, ey1)
             if pz >= 0:
                 valid.append((sx, sy, ex1, ey1, pz))
@@ -162,14 +186,16 @@ def h_min_heightmap_std(engine, placements, l, w, h, L, W, H):
     Flat top = easier stacking = better long-run utilisation.
     Most expensive per step (O(n_placements * L * W)).
     """
-    best = None; best_std = float('inf')
+    best     = None
+    best_std = float('inf')
     for p in placements:
         sx, sy, px, py, pz = p
         hm = engine.heightmap.copy()
         hm[px:px+sx, py:py+sy] = np.maximum(hm[px:px+sx, py:py+sy], pz+h)
         s = hm.std()
         if s < best_std:
-            best_std = s; best = p
+            best_std = s
+            best     = p
     return best
 
 
@@ -181,10 +207,14 @@ def h_max_support(engine, placements, l, w, h, L, W, H):
     """
     def support(p):
         sx, sy, px, py, pz = p
-        if pz == 0: return -(sx * sy)
-        sup = sum(1 for x in range(px, px+sx)
-                    for y in range(py, py+sy)
-                    if engine.heightmap[x][y] == pz)
+        if pz == 0:
+            return -(sx * sy)
+        sup = sum(
+            1
+            for x in range(px, px + sx)
+            for y in range(py, py + sy)
+            if engine.heightmap[x][y] == pz
+        )
         return -sup
     return min(placements, key=support)
 
@@ -224,22 +254,26 @@ def h_min_wasted_floor(engine, placements, l, w, h, L, W, H):
     Prefer the placement that leaves least empty floor.
     Encourages filling the bottom layer before stacking.
     """
-    best = None; best_waste = float('inf')
+    best       = None
+    best_waste = float('inf')
     for p in placements:
         sx, sy, px, py, pz = p
         hm = engine.heightmap.copy()
         hm[px:px+sx, py:py+sy] = np.maximum(hm[px:px+sx, py:py+sy], pz+h)
         waste = int((hm == 0).sum())
         if waste < best_waste:
-            best_waste = waste; best = p
+            best_waste = waste
+            best       = p
     return best
 
 
 # ── Run one episode ───────────────────────────────────────────────
 
 def run_episode(items, L, W, H, heuristic_fn, seed=None):
+    """Pack items in order onto an (L, W, H) pallet using heuristic_fn; return volume ratio."""
     if seed is not None:
-        random.seed(seed); np.random.seed(seed)
+        random.seed(seed)
+        np.random.seed(seed)
     engine = PhysicsEngine(L, W, H)
     for item in items:
         l, w, h = int(item[0]), int(item[1]), int(item[2])
@@ -255,16 +289,22 @@ def run_episode(items, L, W, H, heuristic_fn, seed=None):
 # ── Test-case parser ──────────────────────────────────────────────
 
 def parse_test_cases(path):
-    cases = []; current_id = None; current_items = []; current_desc = ''
+    """Parse a multi-case test file into a list of (case_id, desc, items) tuples."""
+    cases = []
+    current_id    = None
+    current_items = []
+    current_desc  = ''
+
     with open(path) as f:
         for raw in f:
             line = raw.strip()
-            if not line: continue
+            if not line:
+                continue
             if line.startswith('#'):
                 text = line[1:].strip()
                 ft = text.split(':')[0].strip() if ':' in text else ''
                 if (ft.startswith('TC-') or
-                        (len(ft)>=4 and ft[0]=='V' and ft[1].isalpha() and ft[2]=='-')):
+                        (len(ft) >= 4 and ft[0] == 'V' and ft[1].isalpha() and ft[2] == '-')):
                     if current_id and current_items:
                         cases.append((current_id, current_desc, current_items))
                     current_id = ft
@@ -279,6 +319,7 @@ def parse_test_cases(path):
                                           int(parts[2]), float(parts[3])))
                 except ValueError:
                     pass
+
     if current_id and current_items:
         cases.append((current_id, current_desc, current_items))
     return cases
@@ -314,8 +355,7 @@ def main():
         ('H9  random(5x avg)',  h_random,             len(RANDOM_SEEDS)),
     ]
 
-    all_scores  = {}   # name -> list of per-case scores
-    case_ids    = [c[0] for c in cases]
+    all_scores = {}   # name -> list of per-case scores
 
     for name, fn, n_runs in heuristics:
         case_scores = []
@@ -332,17 +372,6 @@ def main():
     print(f'{"Heuristic":<26}  {"Mean":>7}  {"Std":>7}  {"Min":>7}  {"Max":>7}  Description')
     print('-' * 95)
 
-    descriptions = {
-        'H1  lowest_z':         'Best-fit height — pack as low as possible (tiebreak: y, x)',
-        'H2  highest_z':        'Worst-fit height — stack as high as possible',
-        'H3  max_contact':      'Maximise surface contact with floor/walls',
-        'H4  min_hm_std':       'Minimise heightmap std after placement (flattest top)',
-        'H5  max_support':      'Maximise base support cells (most stable)',
-        'H6  corner_bias':      'Prefer placements closest to corner (0,0)',
-        'H7  last_ems':         'Pick last EMS (highest z, furthest back)',
-        'H8  min_wasted_floor': 'Minimise remaining empty floor cells',
-        'H9  random(5x avg)':   'Random EMS choice, averaged over 5 seeds',
-    }
     desc_map = {
         'H1  lowest_z':         'Best-fit height — pack low (tiebreak: y, x)',
         'H2  highest_z':        'Worst-fit height — stack high',
@@ -394,8 +423,8 @@ def main():
         f.write('=' * 72 + '\n')
         f.write(f'Test cases : {TEST_CASES_FILE}\n')
         f.write(f'Pallet     : {L}×{W}×{H}\n')
-        f.write(f'Action space: EMS candidates (same as RL, capped at 80)\n')
-        f.write(f'Physics    : same stability rule (>=50% base support)\n')
+        f.write('Action space: EMS candidates (same as RL, capped at 80)\n')
+        f.write('Physics    : same stability rule (>=50% base support)\n')
         f.write('=' * 72 + '\n\n')
         f.write('SUMMARY (sorted by mean, ascending)\n')
         f.write(f'{"Heuristic":<26}  {"Mean":>7}  {"Std":>7}  '

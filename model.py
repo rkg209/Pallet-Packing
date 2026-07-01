@@ -102,8 +102,7 @@ def obs2input(
     container_size: Sequence[int],
     k_max: int = 1,
 ) -> Tuple[torch.Tensor, torch.Tensor, torch.Tensor, torch.Tensor]:
-    """
-    Split flat pallet observation into network inputs.
+    """Split flat pallet observation into (hm, wm, next_size, placements) network inputs.
 
     Layout:
       heightmap  : L × W
@@ -111,12 +110,7 @@ def obs2input(
       item_window: k_max × 2 × 4   (both orientations per slot)
       candidates : k_max × k_placement × 6
 
-    Returns
-    -------
-    hm         : (B, 1, L, W)
-    wm         : (B, 1, L, W)
-    next_size  : (B, k_max*2, 4)
-    placements : (B, k_max*k_placement, 6)
+    Returns shapes (B, 1, L, W), (B, 1, L, W), (B, k_max*2, 4), (B, k_max*k_placement, 6).
     """
     B    = obs.shape[0]
     L, W = container_size[0], container_size[1]
@@ -208,7 +202,9 @@ class ShareNet(nn.Module):
         )
         # wm is already log1p-normalised by get_normalised_weightmap(); only
         # the grid-unit channels (lengths/positions) need the size factor.
-        hm, next_size, placements = hm * self.factor, next_size * self.factor, placements * self.factor
+        hm         = hm * self.factor
+        next_size  = next_size * self.factor
+        placements = placements * self.factor
 
         item_emb  = self.item_encoder(next_size)
         place_emb = self.placement_encoder(placements)
@@ -252,7 +248,7 @@ class ActorHead(nn.Module):
         self,
         obs: Dict,
         state: Any = None,
-        info: Dict[str, Any] = {},
+        info: Optional[Dict[str, Any]] = None,
     ) -> Tuple[torch.Tensor, Any]:
         B = obs.obs.shape[0]
 

@@ -47,6 +47,7 @@ Usage
 import argparse
 import os
 import sys
+
 import numpy as np
 
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))  # repo root
@@ -307,8 +308,8 @@ def py3dbp_offline(items, L, W, H, net_margin=0):
         h     = int(orig[2])
 
         # py3dbp position: [width_axis, height_axis, depth_axis] = [x, z, y]
+        # (z from py3dbp is discarded — pz_check below re-resolves it from our heightmap)
         px = int(float(it.position[0])) + m   # offset back by margin
-        pz = int(float(it.position[1]))
         py = int(float(it.position[2])) + m
 
         d  = it.get_dimension()
@@ -344,6 +345,7 @@ def read_input_file(path):
 
 
 def load_config(config_path):
+    """Extract pallet dims, net margin, and fixed_items (if any) from a config YAML."""
     cfg         = OmegaConf.load(config_path)
     L, W        = int(cfg.env.pallet_size[0]), int(cfg.env.pallet_size[1])
     H           = int(cfg.env.max_H)
@@ -388,8 +390,8 @@ def main():
     print(f'  Items from   : {source}')
     print(f'  Pallet       : {L} × {W} × {H}   (volume = {pallet_vol})')
     print(f'  Net margin   : {net_margin}')
-    print(f'  Orientations : 2   (0° and 90° around z-axis)')
-    print(f'  Stability    : >= 50% base support')
+    print('  Orientations : 2   (0° and 90° around z-axis)')
+    print('  Stability    : >= 50% base support')
     print()
     print(f'  {"#":<4} {"l":>5} {"w":>5} {"h":>5}   {"vol":>6}')
     print(f'  {"-" * 32}')

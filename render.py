@@ -1,6 +1,8 @@
+"""Live/offscreen 3D visualisation of the pallet packing sequence via VTK."""
+
+import datetime
 import os
 import time
-import datetime
 from typing import List
 
 import vtk

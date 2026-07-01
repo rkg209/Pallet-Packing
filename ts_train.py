@@ -1,31 +1,32 @@
-import sys
 import os
-import warnings
-import time
 import pprint
 import shutil
+import sys
+import time
+import warnings
 
 import numpy as np
-import torch
-from torch.utils.tensorboard import SummaryWriter
-from torch.optim.lr_scheduler import LambdaLR
 import tianshou as ts
-from tianshou.utils import TensorboardLogger, LazyLogger
+import torch
 from tianshou.data import VectorReplayBuffer
-from tianshou.utils.net.common import ActorCritic
 from tianshou.trainer import onpolicy_trainer
+from tianshou.utils import LazyLogger, TensorboardLogger
+from tianshou.utils.net.common import ActorCritic
+from torch.optim.lr_scheduler import LambdaLR
+from torch.utils.tensorboard import SummaryWriter
 
-import model
 import arguments
-from tools import registration_envs, set_seed, CategoricalMasked
-from masked_ppo import MaskedPPOPolicy
+import model
 from masked_a2c import MaskedA2CPolicy
+from masked_ppo import MaskedPPOPolicy
 from mycollector import PackCollector
+from tools import CategoricalMasked, registration_envs, set_seed
 
 warnings.filterwarnings('ignore')
 
 
 def make_envs(args, test_shuffle=True):
+    """Build (train_envs, test_envs) SubprocVectorEnvs from a loaded config."""
     import gymnasium as gym
 
     k_max                = int(args.env.get('k_max', 1))
@@ -72,6 +73,7 @@ def make_envs(args, test_shuffle=True):
 
 
 def build_net(args, device):
+    """Build the shared ShareNet backbone plus ActorHead/CriticHead on device."""
     k_max          = int(args.env.get('k_max', 1))
     container_size = list(args.env.pallet_size) + [int(args.env.max_H)]
 
@@ -104,6 +106,7 @@ def build_net(args, device):
 
 
 def train(args):
+    """Run PPO/A2C training per args, logging to logs/<run_name>/ and saving checkpoints."""
     device = torch.device('cuda', args.device) \
         if args.cuda and torch.cuda.is_available() else torch.device('cpu')
 

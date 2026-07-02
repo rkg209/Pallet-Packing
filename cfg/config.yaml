@@ -34,13 +34,12 @@ env:
 train:
   algo: PPO
   clip_param: 0.3
-  num_processes: 1
-  num_steps: 5
-  epoch: 5
-  last_epoch: 50
-  batch_size: 64
-  step_per_epoch: 2000
-  repeat_per_collect: 1
+  num_processes: 8          # parallel envs — step_per_collect = num_processes * num_steps
+  num_steps: 64
+  epoch: 5                  # actual training length (onpolicy_trainer max_epoch)
+  batch_size: 128
+  step_per_epoch: 5000
+  repeat_per_collect: 4
   gae_lambda: 0.96
   reward_type:
   gamma: 1

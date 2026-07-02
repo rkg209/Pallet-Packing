@@ -267,3 +267,7 @@ before moving to the next:
 - Keep the env's physics in sync across `palletContainer.py` and the baselines —
   `eval/baseline.py` deliberately reimplements the same gravity/stability/margin
   rules so comparisons are fair.
+
+## Git commit policy
+- Never add a `Co-Authored-By: Claude` (or any Anthropic-related) trailer to commit
+  messages. Commit messages should list only human authors.

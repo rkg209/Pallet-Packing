@@ -41,10 +41,10 @@ from ts_train import build_net
 # CONFIGURE HERE
 # ═══════════════════════════════════════════════════════════════════
 
-CONFIG_FILE   = 'cfg/config_v5.yaml'
-CHECKPOINT    = 'logs/PalletPack-v1_10-10-10_EMS_80_k1_random_PPO_seed42_Adam_2026.05.22-19-43-03/policy_step_final.pth'   # ← change this
+CONFIG_FILE   = 'cfg/config_v5_repro.yaml'
+CHECKPOINT    = 'logs/policy_step_best.pth'   # ← change this
 TEST_CASES_FILE = 'data/v5_test_cases.txt'           # ← or data/v3_test_cases.txt
-RESULTS_FILE  = 'results/batch_results_v5.txt'          # output file
+RESULTS_FILE  = 'results/batch_results_v5_new.txt'          # output file
 
 # ═══════════════════════════════════════════════════════════════════
 

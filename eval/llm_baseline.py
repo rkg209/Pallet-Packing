@@ -1,27 +1,29 @@
 """
 llm_baseline.py
 ===============
-Runs an LLM (Claude claude-haiku-4-5) as a packing agent on the same test cases
-used by baseline_batch.py and test_batch.py.
+Runs an LLM (served by Groq's low-latency inference API, OpenAI-compatible)
+as a packing agent on the same test cases used by baseline_batch.py and
+test_batch.py.
 
 For each item the agent must place, the LLM is shown:
   - Pallet dimensions and the current heightmap (ASCII)
   - The item dimensions (both orientations)
   - A numbered list of feasible placements (EMS-derived)
 
-It outputs JSON with a chosen placement index.  Costs ~$0.001 per case.
+It outputs JSON with a chosen placement index.  Defaults to running a single
+test case (set MAX_CASES) since each case costs real API calls.
 
-CONFIGURE THE THREE VARIABLES BELOW, then run:
+CONFIGURE THE VARIABLES BELOW, then run:
     ./gopt_env/bin/python eval/llm_baseline.py
 
-Requires:  pip install anthropic python-dotenv
-           ANTHROPIC_API_KEY in .env (or environment)
+Requires:  pip install openai python-dotenv
+           GROK_API_KEY in .env (or environment) — despite the name, this is
+           a Groq (groq.com) key (prefix "gsk_"), not xAI's Grok.
 """
 
 import json
 import os
 import sys
-import time
 
 from dotenv import load_dotenv
 import numpy as np
@@ -43,8 +45,10 @@ CONFIG_FILE     = 'cfg/config.yaml'
 TEST_CASES_FILE = 'data/v5_test_cases.txt'     # ← or data/v3_test_cases.txt
 RESULTS_FILE    = 'results/llm_results_v3.txt'
 
-LLM_MODEL       = 'claude-haiku-4-5'     # cheapest structured-output model
-MAX_RETRIES     = 3                       # retries per LLM call on parse error
+GROQ_BASE_URL   = 'https://api.groq.com/openai/v1'
+LLM_MODEL       = 'llama-3.1-8b-instant'  # Groq's fastest hosted model → low latency per call
+MAX_RETRIES     = 2                       # retries per LLM call on parse error
+MAX_CASES       = 1                       # demo default: 1 case (API calls cost money)
 
 # ═══════════════════════════════════════════════════════════════════
 
@@ -192,13 +196,16 @@ If no placement is acceptable reply with:
 
     for attempt in range(MAX_RETRIES):
         try:
-            response = client.messages.create(
+            response = client.chat.completions.create(
                 model=LLM_MODEL,
                 max_tokens=64,
-                system=system,
-                messages=[{'role': 'user', 'content': user}],
+                temperature=0,
+                messages=[
+                    {'role': 'system', 'content': system},
+                    {'role': 'user', 'content': user},
+                ],
             )
-            raw = response.content[0].text.strip()
+            raw = response.choices[0].message.content.strip()
             # Strip markdown fences if the model adds them
             if raw.startswith('```'):
                 raw = raw.split('```')[1]
@@ -211,10 +218,9 @@ If no placement is acceptable reply with:
                 return -1
             if 0 <= idx < len(placements):
                 return idx
-            # out-of-range → retry
+            # out-of-range → retry, no sleep needed (not rate-limit related)
         except (json.JSONDecodeError, KeyError, ValueError):
             pass
-        time.sleep(0.5)
 
     return 0   # fallback: first valid placement
 
@@ -313,24 +319,24 @@ def load_config(config_path):
 # ── Main ──────────────────────────────────────────────────────────────────────
 
 def main():
-    api_key = os.environ.get('ANTHROPIC_API_KEY', '')
-    if not api_key or api_key == 'your_anthropic_api_key_here':
-        print('ERROR: set ANTHROPIC_API_KEY in .env or environment')
+    api_key = os.environ.get('GROK_API_KEY', '')
+    if not api_key or api_key == 'your_grok_api_key_here':
+        print('ERROR: set GROK_API_KEY in .env or environment')
         sys.exit(1)
 
-    import anthropic
+    import openai
     print(f'API key loaded: {api_key[:10]}... ({len(api_key)} characters)')
-    client = anthropic.Anthropic(api_key=api_key)
+    client = openai.OpenAI(api_key=api_key, base_url=GROQ_BASE_URL)
 
     assert os.path.exists(CONFIG_FILE), f'Config not found: {CONFIG_FILE}'
     L, W, H, net_margin = load_config(CONFIG_FILE)
 
     assert os.path.exists(TEST_CASES_FILE), \
         f'Test cases file not found: {TEST_CASES_FILE}'
-    cases = parse_test_cases(TEST_CASES_FILE)
+    cases = parse_test_cases(TEST_CASES_FILE)[:MAX_CASES]
 
     print(f'LLM baseline  model={LLM_MODEL}')
-    print(f'Loaded {len(cases)} test cases from {TEST_CASES_FILE}')
+    print(f'Loaded {len(cases)} test case(s) from {TEST_CASES_FILE} (MAX_CASES={MAX_CASES})')
     print(f'Pallet : {L}×{W}×{H}   net_margin={net_margin}')
     print()
 

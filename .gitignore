@@ -1,9 +1,62 @@
-gopt_env/            
+
+.claude/
+CLAUDE.md
+COMMAND.md
+PROJECT_CONTEXT.md
+docs/
+
+# Environment and secrets
+.env
+.env.local
+*.pem
+*.key
+
+# Python
 __pycache__/
 *.pyc
-.DS_Store            
-/logs/               
-/output/             
-.env                 
-.idea/  
-.vscode/ *.csv
+*.pyo
+*.pyd
+*.egg-info/
+.pytest_cache/
+.ruff_cache/
+*.egg
+dist/
+build/
+
+# IDE and editors
+.idea/
+.vscode/
+*.swp
+*.swo
+*~
+
+# OS
+.DS_Store
+.AppleDouble
+.LSOverride
+
+# Virtual environments
+gopt_env/
+envs/
+venv/
+env/
+
+# Logs and outputs
+/logs/
+/output/
+*.log
+
+# Experiment results and configs
+/results/
+cfg/config_*.yaml
+*.csv
+
+# Research papers and documentation
+*.pdf
+
+# Cache
+.ruff_cache/
+.pytest_cache/
+
+PARAM_Rudra_Training_Workflow.md
+PARAM_Rudra_Quickstart_24m1531.md

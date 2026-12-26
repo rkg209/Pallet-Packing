@@ -1,0 +1,108 @@
+# ============================================================
+# config_v5_repro.yaml  —  GOPT paper reproduction baseline
+# ============================================================
+# Purpose: match Xiong et al. 2024 (arXiv:2409.05344v2) as closely as this
+# codebase allows, so results are comparable to Table I (GOPT: Uti 76.1%,
+# Sta 0.070, Num 29.6 on a 10x10x10 bin) before layering on pallet-specific
+# extensions (weight, CoG, k-lookahead, reward shaping).
+#
+# Deltas from config_v5.yaml, and why:
+#   - foot/h frac 0.10-0.50 (was 0.20-0.50) -> item dims 1-5, 125 types
+#     (5x5x5), matching the paper's `min(L,W,H)/10 <= l,w,h <= min(L,W,H)/2`
+#     item range and "125 types of heterogeneous items" exactly.
+#   - num_processes/num_steps/step_per_epoch/epoch scaled to the paper's
+#     40M-step budget (1000 epochs x 40,000 steps/epoch), with
+#     step_per_collect held at 640 (paper: 5 steps x 128 envs) -- see
+#     COMMAND.md for why num_processes=64/num_steps=10 is used instead of
+#     128/5 on this hardware (same step_per_collect, fits 64 logical CPUs).
+#   - lr 7e-5 (decaying), entropy 0.001, batch_size 128, clip 0.3, gamma 1,
+#     gae_lambda 0.96 -- taken directly from the paper's Sec. IV-A.
+#   - weight/CoG/heavy-bottom stay off (reward lambdas 0, gross weight
+#     effectively unlimited) so this run is the closest available
+#     approximation of vanilla GOPT on top of the pallet env. Note the
+#     weightmap CNN branch in model.py is still active (an architectural
+#     addition the paper's network does not have) -- flagged as a known
+#     remaining gap, not fixed here.
+# ============================================================
+
+seed: 42
+cuda_deterministic: True
+log_interval: 1
+
+env:
+  id: PalletPack-v1
+  scheme: EMS
+
+  # ── item generation ──────────────────────────────────────
+  box_type: random          # WeightedBoxCreator — new item each episode
+  rot: True                 # enable 90° rotation around z-axis
+
+  # Item size range (as fraction of pallet dimension)
+  # foot 1-5 units, height 1-5 units → 125 distinct (l,w,h) combinations,
+  # matching the paper's RS dataset (125 types, dims min(L,W,H)/10..1/2)
+  foot_min_frac: 0.10       # min footprint = 0.10 × 10 = 1
+  foot_max_frac: 0.50       # max footprint = 0.50 × 10 = 5
+  h_min_frac:   0.10        # min height    = 0.10 × 10 = 1
+  h_max_frac:   0.50        # max height    = 0.50 × 10 = 5
+  step: 1                   # unit grid — all integer dimensions
+
+  # ── pallet geometry ──────────────────────────────────────
+  pallet_size: [10, 10]
+  max_H: 10
+  net_margin: 0             # no rim exclusion
+  net_margin_type: absolute
+
+  # ── constraints (weight off — paper has no weight/CoG concept) ───
+  pallet_tare: 0.0
+  max_gross_weight: 99999999999.0
+  enforce_heavy_bottom: False
+
+  # ── weight params (required by WeightedBoxCreator; unused in reward) ──
+  density_min: 0.05
+  density_max: 3.0
+  proportional_fraction: 0.90
+  weight_min: 1.0
+  weight_max: 20.0
+
+  # ── RL parameters ────────────────────────────────────────
+  k_max: 2                  # matches paper (single-item selection)
+  k_placement: 80           # matches paper's N=80 EMS candidates
+
+  shuffle: False             # random mode is already fresh each episode
+
+train:
+  algo: PPO
+  clip_param: 0.3            # paper: eps=0.3
+  num_processes: 64          # see COMMAND.md — sized to this server's 64 CPUs
+  num_steps: 10              # step_per_collect = 64*10 = 640 (paper: 128*5)
+  epoch: 1000                # paper: 1000 epochs
+  batch_size: 128            # paper: batch size 128
+  step_per_epoch: 40000      # paper: 40,000 env steps/epoch → 40M total
+  repeat_per_collect: 4      # not specified in paper; kept from existing configs
+  gae_lambda: 0.96           # paper: λ=0.96
+  reward_type:
+  gamma: 1                   # paper: γ=1
+
+opt:
+  optimizer: Adam
+  lr: 7e-5                   # paper: 7e-5
+  lr_decay: True              # paper: linearly decaying schedule
+  eps: 1e-5
+  alpha: 0.99
+
+loss:
+  entropy: 0.001              # paper: c2=0.001
+  value: 0.5                  # paper: c1=0.5
+
+model:
+  padding_mask: False
+  embed_dim: 128              # paper: 128
+  heads: 1
+  num_layers: 3                # paper: 3 stacked encoder blocks
+  forward_expansion: 2
+  dropout: 0
+
+reward:
+  lambda_flat: 0.0            # geometry-only reward — volume ratio only
+  lambda_weight_order: 0.0
+  lambda_cog: 0.0

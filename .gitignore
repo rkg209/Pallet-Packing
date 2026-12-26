@@ -37,9 +37,8 @@ build/
 
 # Virtual environments
 gopt_env/
-envs/
-venv/
-env/
+/venv/
+/env/
 
 # Logs and outputs
 /logs/
@@ -47,8 +46,9 @@ env/
 *.log
 
 # Experiment results and configs
-/results/
-cfg/config_*.yaml
+/results/*
+!/results/batch_results_v5_new.txt
+!/results/llm_results_v3.txt
 *.csv
 
 # Research papers and documentation
@@ -58,5 +58,4 @@ cfg/config_*.yaml
 .ruff_cache/
 .pytest_cache/
 
-PARAM_Rudra_Training_Workflow.md
-PARAM_Rudra_Quickstart_24m1531.md
+PARAM_Rudra_*.md

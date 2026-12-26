@@ -1,0 +1,21 @@
+LLM BASELINE RESULTS
+============================================================
+Model           : llama-3.1-8b-instant
+Test cases file : data/v5_test_cases.txt
+Config          : cfg/config.yaml
+Pallet          : 10×10×10   net_margin=0
+Total cases     : 1
+============================================================
+
+SUMMARY STATISTICS
+  mean=0.6830  std=0.0000  min=0.6830  max=0.6830
+
+ID          n       llm  description
+------------------------------------------------------------
+VF-25      28    0.6830  random seed=28  n=28
+
+============================================================
+COLUMN DEFINITIONS
+  ID   : test case identifier
+  n    : number of items in the input sequence
+  llm  : LLM-chosen EMS placement (volume ratio)
